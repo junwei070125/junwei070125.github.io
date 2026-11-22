@@ -12,7 +12,7 @@
       speed: 220, // 初始背景速度；調整遊戲一開始的速度（畫布像素／秒）。
       accelerationStartAfterCollectedItems: 8, // 收集達指定數量後開始加速。
       speedIncreaseAtStart: 150, // 開始加速時額外增加的速度（畫布像素／秒）。
-      speedIncreaseAtEnd: 300, // 加速至最後物件前的最高額外速度（畫布像素／秒）。
+      speedIncreaseAtEnd: 400, // 加速至最後物件前的最高額外速度（畫布像素／秒）。
       endingDecelerationPower: 2, // >>> 最後物件後減速：越大越晚減慢，抵達終點時速度仍為 0。
       background1Length: 31744, // 背景圖原始顯示寬度，單位：畫布像素。
       background2Length: 31744, // 第二層實際顯示寬度；兩層共用同一世界位移。
@@ -339,6 +339,19 @@
   );
   const scoreDisplay = document.querySelector("#score-display");
   const comboDisplay = document.querySelector("#combo-display");
+  const comboEffectDisplay = document.querySelector("#combo-effect");
+  const comboEffectImages = {
+    5: "./image/game/combo/combox5.gif",
+    10: "./image/game/combo/combo-x10.gif",
+    20: "./image/game/combo/combo-x20.gif",
+    30: "./image/game/combo/combo-x30.gif",
+    40: "./image/game/combo/combo-x40.gif",
+    41: "./image/game/combo/combo-x41.gif",
+    42: "./image/game/combo/combo-x42.gif",
+    43: "./image/game/combo/combo-x43.gif",
+    44: "./image/game/combo/combo-x44.gif",
+    45: "./image/game/combo/combo-x45.gif",
+  };
   const collectionAlert = document.querySelector("#collection-alert");
   const jumpscareOverlay = document.querySelector("#jumpscare-overlay");
   let jumpscareTimerId = null;
@@ -601,6 +614,18 @@
       scoreDisplay.textContent = `✦ ${score}`;
     }
     comboDisplay.textContent = `COMBO ${currentCombo}`;
+  }
+
+  function showComboEffect() {
+    const image = comboEffectImages[currentCombo];
+    if (!image) return;
+    comboEffectDisplay.style.backgroundImage = `url("${image}")`;
+    comboEffectDisplay.hidden = false;
+  }
+
+  function resetComboEffect() {
+    comboEffectDisplay.hidden = true;
+    comboEffectDisplay.style.backgroundImage = "none";
   }
 
   function canvasPoint(event) {
@@ -930,6 +955,7 @@
       ) {
         item.offscreenHandled = true;
         currentCombo = CONFIG.combo.startingValue;
+        resetComboEffect();
       }
     }
 
@@ -1020,6 +1046,7 @@
     if (isDeveloperMode) return;
     health = Math.max(0, health - 1);
     currentCombo = CONFIG.combo.startingValue;
+    resetComboEffect();
     if (flashTimerId) window.clearTimeout(flashTimerId);
     isFlashing = false;
     healthDisplay.classList.remove("health-display--flash");
@@ -1070,9 +1097,11 @@
 
   // 結局對話演出：逐字顯示、點擊補完文字，以及切換段落。
   function clearDialogueTimer() {
-    if (!dialogueTimerId) return;
-    window.clearTimeout(dialogueTimerId);
-    dialogueTimerId = 0;
+    if (dialogueTimerId) {
+      window.clearTimeout(dialogueTimerId);
+      dialogueTimerId = 0;
+    }
+    window.stopDialogueTypingSound();
   }
 
   function updateDialogueControls() {
@@ -1128,6 +1157,7 @@
         dialogueTimerId = 0;
         isDialogueTyping = false;
         resumeDialogueTyping = null;
+        window.stopDialogueTypingSound();
         updateDialogueControls();
         return;
       }
@@ -1138,8 +1168,11 @@
         CONFIG.ending.dialogue.typingSpeedMs,
       );
     };
-    resumeDialogueTyping = typeNextCharacter;
-    typeNextCharacter();
+    resumeDialogueTyping = () => {
+      window.startDialogueTypingSound();
+      typeNextCharacter();
+    };
+    resumeDialogueTyping();
   }
 
   function beginEndingDialogue() {
@@ -1291,6 +1324,7 @@
     score = CONFIG.player.startingScore;
     health = CONFIG.player.startingHealth;
     currentCombo = CONFIG.combo.startingValue;
+    resetComboEffect();
     maxCombo = CONFIG.combo.startingValue;
     isFlashing = false;
     damageVignette.classList.remove("damage-vignette--flash");
@@ -1380,6 +1414,7 @@
       score += CONFIG.collectible.score;
       currentCombo += 1;
       maxCombo = Math.max(maxCombo, currentCombo);
+      showComboEffect();
       draw();
       return;
     }
@@ -1442,7 +1477,9 @@
     .querySelector("#pause-retry-button")
     .addEventListener("click", restartGame);
   document.querySelector("#home-button").addEventListener("click", () => {
-    window.location.href = CONFIG.homePath;
+    window.playButtonSoundUntilHalf().then(() => {
+      window.location.href = CONFIG.homePath;
+    });
   });
   document.querySelectorAll("[data-go-home]").forEach((button) => {
     button.addEventListener("click", () => {

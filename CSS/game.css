@@ -394,6 +394,25 @@ input:focus-visible {
   pointer-events: auto;
 }
 
+.hud__menu {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--hud-menu-width);
+  height: var(--hud-menu-height);
+}
+
+.hud__combo-effect {
+  position: absolute;
+  top: calc(100% + 1rem);
+  right: -4rem;
+  width: clamp(12rem, 20vw, 18rem);
+  aspect-ratio: 16 / 9;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+}
+
 .menu-button img {
   display: block;
   width: 100%;

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Light the Void 2D 網頁遊戲" />
     <title>Light the Void</title>
+    <link rel="icon" href="./image/game/icon/icon.png" />
     <link rel="stylesheet" href="./CSS/game.css" />
   </head>
   <body>
@@ -113,19 +114,27 @@
               <span class="hud__score" id="score-display">✦ 196</span>
               <span class="hud__combo" id="combo-display">COMBO 0</span>
             </div>
-            <button
-              class="image-button menu-button"
-              id="pause-button"
-              type="button"
-              aria-label="暫停遊戲"
-              title="暫停遊戲"
-            >
-              <img
-                src="./image/game/icon/menu.png"
-                alt=""
-                data-asset-label="選單按鈕 menu.png"
-              />
-            </button>
+            <div class="hud__menu">
+              <button
+                class="image-button menu-button"
+                id="pause-button"
+                type="button"
+                aria-label="暫停遊戲"
+                title="暫停遊戲"
+              >
+                <img
+                  src="./image/game/icon/menu.png"
+                  alt=""
+                  data-asset-label="選單按鈕 menu.png"
+                />
+              </button>
+              <div
+                class="hud__combo-effect"
+                id="combo-effect"
+                aria-hidden="true"
+                hidden
+              ></div>
+            </div>
           </div>
 
           <div

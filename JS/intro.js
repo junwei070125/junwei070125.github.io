@@ -68,10 +68,12 @@
 
     const characters = Array.from(line.text);
     let characterIndex = 0;
+    window.startDialogueTypingSound();
     const typeNextCharacter = () => {
       if (characterIndex >= characters.length) {
         typingTimer = 0;
         isTyping = false;
+        window.stopDialogueTypingSound();
         updateControls();
         return;
       }
@@ -91,6 +93,7 @@
       typingTimer = 0;
       dialogue.textContent = INTRO_DIALOGUE.lines[lineIndex].text;
       isTyping = false;
+      window.stopDialogueTypingSound();
       updateControls();
       return;
     }
