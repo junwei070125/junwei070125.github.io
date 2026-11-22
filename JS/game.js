@@ -90,6 +90,12 @@
       startingValue: 0,
       comboBonusMultiplier: 100, // 結算時每點最高 Combo 額外分數。
     },
+    gameMessage: {
+      streakSize: 7,
+      visibleDurationMs: 8000,
+      typingSpeedMs: 45,
+      typingDelayMs: 320,
+    },
     ending: {
       // >>> character-3 位置：手動調整下方 X/Y（背景世界座標，非畫面座標）。
       characterX: 31300,
@@ -128,7 +134,7 @@
         "./image/game/screen/menubg.gif",
         "./image/button/button-1.png",
         "./image/button/button-2.png",
-        "./image/game/screen/result-1.png",
+        "./image/game/screen/gameover.png",
       ],
     },
   };
@@ -218,6 +224,65 @@
         speaker: "director",
         text: "希望明天能見到你，{暱稱}。",
         images: { director: "./image/game/tachie/tachieB-2.png" },
+      },
+    ],
+  };
+  // 對話版本分開管理；每個版本可設定自己的文字及左側圖片，新增物件即可擴充。
+  const GAME_MESSAGES = {
+    streak: [
+      {
+        text: "手挺快的嘛,新人",
+        image: "./image/game/message/smile.png",
+      },
+      {
+        text: "別得意,後面還長著呢!",
+        image: "./image/game/message/blink.png",
+      },
+      {
+        text: "果然沒看走眼",
+        image: "./image/game/message/darkside.png",
+      },
+      {
+        text: "你很棒~",
+        image: "./image/game/message/blink.png",
+      },
+      {
+        text: "這段可以放進新人訓練教材。",
+        image: "./image/game/message/smile.png",
+      },
+      {
+        text: "運氣吧?一定是運氣。",
+        image: "./image/game/message/blink.png",
+      },
+      {
+        text: "這麼會點,以前是不是點過很多廣告?",
+        image: "./image/game/message/smile.png",
+      },
+    ],
+    miss: [
+      {
+        text: "點空氣,也算一種運動吧。",
+        image: "./image/game/message/darkside.png",
+      },
+      {
+        text: "滑鼠點得這麼用力,牆壁會痛的。",
+        image: "./image/game/message/angry.png",
+      },
+      {
+        text: "牆上的眼睛要借你嗎",
+        image: "./image/game/message/angry.png",
+      },
+      {
+        text: "辛苦了",
+        image: "./image/game/message/angry.png",
+      },
+      {
+        text: "別慌,異常們哪兒也去不了。",
+        image: "./image/game/message/smile.png",
+      },
+      {
+        text: "沒抓到也沒關係,我還是看好新人。",
+        image: "./image/game/message/blink.png",
       },
     ],
   };
@@ -353,9 +418,17 @@
     45: "./image/game/combo/combo-x45.gif",
   };
   const collectionAlert = document.querySelector("#collection-alert");
+  const gameMessage = document.querySelector("#game-message");
+  const gameMessagePortrait = document.querySelector("#game-message-portrait");
+  const gameMessageText = document.querySelector("#game-message-text");
   const jumpscareOverlay = document.querySelector("#jumpscare-overlay");
   let jumpscareTimerId = null;
   let jumpscareRequestId = 0;
+  let gameMessageTypingDelayId = 0;
+  let gameMessageTypingTimerId = 0;
+  let gameMessageDismissTimerId = 0;
+  const gameMessageBags = { streak: [], miss: [] };
+  const lastGameMessageIndex = { streak: null, miss: null };
   jumpscareOverlay.style.setProperty(
     "--jumpscare-opacity",
     String(CONFIG.jumpscare.opacity),
@@ -376,6 +449,9 @@
   const pauseMenuCard = pauseMenuArt.closest(".pause-card");
   const pauseMenuArtSource = pauseMenuArt.getAttribute("src");
   const missingAssets = new Set();
+  gameMessagePortrait.addEventListener("error", () => {
+    reportMissingAsset(gameMessagePortrait.getAttribute("src"));
+  });
   const itemImages = new Map();
   const maxScroll =
     Math.max(
@@ -440,7 +516,6 @@
   const endingDialogue = document.querySelector("#ending-dialogue");
   const endingContinue = document.querySelector("#ending-continue");
   const endingFinishButton = document.querySelector("#ending-finish-button");
-  const gameInstruction = document.querySelector(".game-instruction");
   const endingPortraitA = document.querySelector("#ending-portrait-a");
   const endingPortraitB = document.querySelector("#ending-portrait-b");
   const endingPortraitAImage = endingPortraitA.querySelector("img");
@@ -539,6 +614,7 @@
       collectionEffectElapsedMs: 0,
       touchingCharacter: false,
       offscreenHandled: false,
+      missHandled: false,
     }));
   }
 
@@ -626,6 +702,89 @@
   function resetComboEffect() {
     comboEffectDisplay.hidden = true;
     comboEffectDisplay.style.backgroundImage = "none";
+  }
+
+  function clearGameMessageTimers() {
+    window.clearTimeout(gameMessageTypingDelayId);
+    window.clearTimeout(gameMessageTypingTimerId);
+    window.clearTimeout(gameMessageDismissTimerId);
+    gameMessageTypingDelayId = 0;
+    gameMessageTypingTimerId = 0;
+    gameMessageDismissTimerId = 0;
+  }
+
+  function hideGameMessage() {
+    clearGameMessageTimers();
+    gameMessage.hidden = true;
+    gameMessage.classList.remove("game-message--pop", "game-message--typing");
+    gameMessageText.textContent = "";
+  }
+
+  function getNextGameMessage(type) {
+    const messages = GAME_MESSAGES[type];
+    const bag = gameMessageBags[type];
+    if (bag.length === 0) {
+      for (let index = 0; index < messages.length; index += 1) {
+        bag.push(index);
+      }
+      for (let index = bag.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [bag[index], bag[randomIndex]] = [bag[randomIndex], bag[index]];
+      }
+      if (
+        bag.length > 1 &&
+        bag[bag.length - 1] === lastGameMessageIndex[type]
+      ) {
+        [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+      }
+    }
+
+    const index = bag.pop();
+    lastGameMessageIndex[type] = index;
+    return messages[index];
+  }
+
+  function showGameMessage(type) {
+    const message = getNextGameMessage(type);
+    clearGameMessageTimers();
+    gameMessage.hidden = false;
+    gameMessage.classList.remove("game-message--pop", "game-message--typing");
+    gameMessageText.textContent = "";
+    if (gameMessagePortrait.getAttribute("src") !== message.image) {
+      gameMessagePortrait.src = message.image;
+    }
+    void gameMessage.offsetWidth;
+    gameMessage.classList.add("game-message--pop");
+
+    const characters = Array.from(message.text);
+    let characterIndex = 0;
+    const typeNextCharacter = () => {
+      if (characterIndex >= characters.length) {
+        gameMessageTypingTimerId = 0;
+        return;
+      }
+      gameMessageText.textContent += characters[characterIndex];
+      characterIndex += 1;
+      gameMessageTypingTimerId = window.setTimeout(
+        typeNextCharacter,
+        CONFIG.gameMessage.typingSpeedMs,
+      );
+    };
+    gameMessageTypingDelayId = window.setTimeout(() => {
+      gameMessageTypingDelayId = 0;
+      gameMessage.classList.add("game-message--typing");
+      typeNextCharacter();
+    }, CONFIG.gameMessage.typingDelayMs);
+    gameMessageDismissTimerId = window.setTimeout(
+      hideGameMessage,
+      CONFIG.gameMessage.visibleDurationMs,
+    );
+  }
+
+  function handleMissedItem(item) {
+    if (item.missHandled) return;
+    item.missHandled = true;
+    showGameMessage("miss");
   }
 
   function canvasPoint(event) {
@@ -943,6 +1102,7 @@
         distance <= CONFIG.character.collisionRadius + itemCollisionRadius;
       if (touching && !item.touchingCharacter) {
         item.touchingCharacter = true;
+        handleMissedItem(item);
         takeDamage();
         if (state !== "running") return;
       } else if (!touching) {
@@ -954,6 +1114,7 @@
         screenX + getItemImageSize(item).width / 2 < 0
       ) {
         item.offscreenHandled = true;
+        handleMissedItem(item);
         currentCombo = CONFIG.combo.startingValue;
         resetComboEffect();
       }
@@ -1075,11 +1236,11 @@
     if (nextState === "ending") freezeCharacterAnimation();
     else resetCharacterAnimation();
     state = nextState;
+    hideGameMessage();
     damageVignette.classList.remove("damage-vignette--flash");
     criticalHealthVignette.classList.add("critical-health-vignette--fading");
     if (nextState === "failure") {
       endingInteraction.hidden = true;
-      document.querySelector("#failure-score").textContent = String(score);
       setOverlay("failure");
     } else {
       setOverlay(null);
@@ -1178,7 +1339,6 @@
   function beginEndingDialogue() {
     if (state !== "ending") return;
     state = "dialogue";
-    gameInstruction.hidden = true;
     characterButton.hidden = true;
     characterButton.setAttribute("aria-expanded", "true");
     endingDialogueScene.hidden = false;
@@ -1333,6 +1493,11 @@
       "critical-health-vignette--fading",
     );
     collectedItemCount = 0;
+    Object.keys(gameMessageBags).forEach((type) => {
+      gameMessageBags[type].length = 0;
+      lastGameMessageIndex[type] = null;
+    });
+    hideGameMessage();
     accelerationStartScrollX =
       CONFIG.background.accelerationStartAfterCollectedItems <= 0
         ? CONFIG.background.startPosition
@@ -1344,7 +1509,6 @@
     endingApproachDuration = 0;
     developerScroll = null;
     items = makeItems();
-    gameInstruction.hidden = false;
     endingInteraction.hidden = true;
     endingDialogueScene.hidden = true;
     endingFinishButton.hidden = true;
@@ -1415,6 +1579,9 @@
       currentCombo += 1;
       maxCombo = Math.max(maxCombo, currentCombo);
       showComboEffect();
+      if (currentCombo % CONFIG.gameMessage.streakSize === 0) {
+        showGameMessage("streak");
+      }
       draw();
       return;
     }

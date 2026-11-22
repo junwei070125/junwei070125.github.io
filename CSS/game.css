@@ -255,6 +255,71 @@ input:focus-visible {
   animation: collection-alert-flash 460ms steps(2, end) infinite;
 }
 
+.game-message {
+  /* 對話框外觀與尺寸：可調整外框顏色/粗細、最大寬度、文字大小及底部位置。 */
+  --game-message-border-color: rgb(113, 227, 158);
+  --game-message-border-width: 2px;
+  --game-message-max-width: 78%;
+  --game-message-font-size: clamp(1rem, 2vw, 1.55rem);
+  --game-message-bottom: 9%;
+  --game-message-avatar-size: clamp(3.5rem, 8vw, 6rem);
+  position: absolute;
+  z-index: 6;
+  bottom: var(--game-message-bottom);
+  left: 50%;
+  display: flex;
+  width: fit-content;
+  max-width: var(--game-message-max-width);
+  min-height: calc(var(--game-message-avatar-size) * 0.72);
+  align-items: center;
+  padding: 0.45em 1.25em 0.45em calc(var(--game-message-avatar-size) * 0.62);
+  border: var(--game-message-border-width) solid
+    var(--game-message-border-color);
+  border-radius: 999px;
+  color: var(--game-message-border-color);
+  background: transparent;
+  font-size: var(--game-message-font-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: translateX(-50%) scale(0.8);
+}
+
+.game-message--pop {
+  animation: game-message-pop 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.game-message__portrait {
+  position: absolute;
+  left: 0;
+  width: var(--game-message-avatar-size);
+  height: var(--game-message-avatar-size);
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform: translateX(-50%);
+}
+
+.game-message__text {
+  display: block;
+  opacity: 0;
+}
+
+.game-message--typing .game-message__text {
+  opacity: 1;
+}
+
+@keyframes game-message-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.16);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(0.8);
+  }
+}
+
 .jumpscare-overlay {
   position: absolute;
   z-index: 10;
@@ -356,6 +421,10 @@ input:focus-visible {
 .ending-dialogue-finish:hover,
 .intro-name-form button:hover:not(:disabled) {
   filter: drop-shadow(0 0 0.75rem #00ff95);
+}
+
+.text-button:hover {
+  transform: translateY(-2px);
 }
 
 .action-button:active:not(:disabled),
@@ -517,10 +586,6 @@ input:focus-visible {
   margin: 0 auto;
 }
 
-.overlay--intro:not([hidden]) ~ .game-instruction {
-  display: none;
-}
-
 .dialog-card {
   position: relative;
   display: grid;
@@ -672,30 +737,43 @@ input:focus-visible {
   font-size: clamp(1.2rem, 2.5vw, 1.4rem);
 }
 
-#failure-overlay .action-button {
-  width: min(14rem, 60vw);
+.overlay--failure {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.failure-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.failure-actions {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  display: flex;
+  width: min(14rem, 40%);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.failure-actions .action-button,
+.failure-actions .text-button {
+  width: 100%;
+  font-size: clamp(0.7rem, 1.5vw, 1.2rem);
 }
 
 .text-button > span {
   position: relative;
   z-index: 1;
-}
-
-.game-instruction {
-  position: absolute;
-  z-index: 4;
-  right: 1rem;
-  /* 底部遊玩提示上移：距底部增加 1rem。 */
-  bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem));
-  left: 1rem;
-  margin: 0;
-  color: #f5f0ff;
-  font-size: clamp(0.75rem, 1.4vw, 1rem);
-  text-align: center;
-  text-shadow:
-    0 2px 4px #090617,
-    0 0 0.75rem #090617;
-  pointer-events: none;
 }
 
 .developer-panel {
@@ -959,11 +1037,11 @@ input:focus-visible {
   --result-text-color: #1b0829;
 
   /* 結算字體大小：分數明細、暱稱、總分標籤、總分數字、按鈕文字。 */
-  --result-details-font-size: clamp(1.5rem, 1.5vw, 1.75rem);
+  --result-details-font-size: clamp(0vw, 1.5vw, 2.5vh);
   --result-name-font-size: 2em;
   --result-total-label-font-size: 1.25em;
   --result-total-score-font-size: 1.25em;
-  --result-action-font-size: clamp(1rem, 1.25vw, 1.25rem);
+  --result-action-font-size: clamp(0vw, 1.5vw, 2.5vh);
 
   /* 結算文字位置：分數明細區域相對整張背景的位置與尺寸。 */
   --result-details-top: 26.5%;
@@ -972,8 +1050,8 @@ input:focus-visible {
   --result-details-height: 29%;
 
   /* 總分相對分數明細區的位置；可調整 top / left / width。 */
-  --result-total-top: 20%;
-  --result-total-left: calc(100% + 12%);
+  --result-total-top: 25%;
+  --result-total-left: calc(100% + 18%);
   --result-total-width: 43%;
 
   /* 下方按鈕列的位置與尺寸；可調整 top / left / width / gap。 */

@@ -157,6 +157,17 @@
             >
           </div>
 
+          <aside
+            class="game-message"
+            id="game-message"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden
+          >
+            <img class="game-message__portrait" id="game-message-portrait" alt="" />
+            <span class="game-message__text" id="game-message-text"></span>
+          </aside>
+
           <img
             class="jumpscare-overlay"
             id="jumpscare-overlay"
@@ -259,11 +270,20 @@
             </div>
           </section>
 
-          <section class="overlay" id="failure-overlay" hidden>
-            <div class="dialog-card">
-              <p class="eyebrow">GAME OVER</p>
-              <h2>光芒消逝了</h2>
-              <p>本次得分：<strong id="failure-score">196</strong></p>
+          <section
+            class="overlay overlay--failure"
+            id="failure-overlay"
+            aria-label="遊戲失敗"
+            hidden
+          >
+            <img
+              class="failure-art"
+              src="./image/game/screen/gameover.png"
+              alt=""
+              aria-hidden="true"
+              data-asset-label="遊戲失敗背景 gameover.png"
+            />
+            <div class="failure-actions">
               <button
                 class="image-button action-button"
                 id="retry-button"
@@ -290,7 +310,7 @@
                 class="result-art"
                 src="./image/game/screen/result.png"
                 alt=""
-                data-asset-label="結算布告欄背景 result-1.png"
+                data-asset-label="結算布告欄背景 result.png"
               />
               <dl class="result-list" aria-label="本次結算分數">
                 <div class="result-player">
@@ -330,10 +350,6 @@
             </div>
           </section>
 
-          <!-- 可直接修改下方文字，調整遊戲畫面底部的操作提示。 -->
-          <p class="game-instruction">
-            移動滑鼠照亮前方，點擊光束中的物件收集它們。
-          </p>
         </div>
       </section>
     </main>
