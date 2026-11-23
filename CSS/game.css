@@ -48,16 +48,15 @@ input:focus-visible {
 }
 
 .game-page {
-  display: grid;
+  display: block;
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  place-items: center;
 }
 
 .game-frame {
-  width: min(100vw, calc(100dvh * 16 / 9));
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
 }
 
 .game-shell {
@@ -80,7 +79,7 @@ input:focus-visible {
 .game-character {
   position: absolute;
   z-index: 2;
-  object-fit: fill;
+  object-fit: contain;
   pointer-events: none;
 }
 
@@ -674,16 +673,17 @@ input:focus-visible {
   height: 100%;
   max-width: none;
   max-height: none;
-  object-fit: fill;
+  object-fit: cover;
   opacity: 1;
   pointer-events: none;
 }
 
 .overlay--pause {
+  z-index: 20;
   display: block;
   overflow: hidden;
   padding: 0;
-  background: transparent;
+  background: #080612;
   backdrop-filter: none;
 }
 
@@ -723,7 +723,7 @@ input:focus-visible {
   height: 100%;
   max-width: none;
   max-height: none;
-  object-fit: fill;
+  object-fit: cover;
 }
 
 .text-button {

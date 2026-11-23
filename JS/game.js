@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  // 遊戲的畫布座標為 1280 × 720；CSS 只等比例縮放，不改變遊戲世界座標。
+  // 遊戲座標以 1280 × 720 為基準；畫布可視寬度會依容器比例調整。
   const CONFIG = {
     canvas: { width: 1280, height: 720 },
     homePath: "./index.html",
@@ -453,13 +453,18 @@
     reportMissingAsset(gameMessagePortrait.getAttribute("src"));
   });
   const itemImages = new Map();
-  const maxScroll =
-    Math.max(
-      CONFIG.background.background1Length,
-      CONFIG.background.background2Length,
-    ) -
-    CONFIG.canvas.width +
-    CONFIG.background.endPadding;
+  function getMaxScroll() {
+    return Math.max(
+      0,
+      Math.max(
+        CONFIG.background.background1Length,
+        CONFIG.background.background2Length,
+      ) -
+        CONFIG.canvas.width +
+        CONFIG.background.endPadding,
+    );
+  }
+  let maxScroll = getMaxScroll();
 
   let state = "intro";
   let scrollX = CONFIG.background.startPosition;
@@ -495,17 +500,37 @@
   let items = [];
 
   function layoutCollectionAlert() {
-    const scale = shell.clientWidth / CONFIG.canvas.width;
+    const scale = shell.clientHeight / CONFIG.canvas.height;
     collectionAlertMarkers.forEach((marker) => {
       const position = CONFIG.collectionAlert.positions[marker.dataset.corner];
-      marker.style.left = `${(position.x / CONFIG.canvas.width) * 100}%`;
+      const x = marker.dataset.corner.endsWith("Right")
+        ? CONFIG.canvas.width - 70
+        : position.x;
+      marker.style.left = `${(x / CONFIG.canvas.width) * 100}%`;
       marker.style.top = `${(position.y / CONFIG.canvas.height) * 100}%`;
       marker.style.fontSize = `${CONFIG.collectionAlert.fontSize * scale}px`;
     });
   }
 
-  window.addEventListener("resize", layoutCollectionAlert);
-  layoutCollectionAlert();
+  function resizeGame() {
+    const bounds = shell.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+
+    const canvasWidth = Math.max(
+      1,
+      Math.round((bounds.width * CONFIG.canvas.height) / bounds.height),
+    );
+    if (canvasWidth !== CONFIG.canvas.width) {
+      CONFIG.canvas.width = canvasWidth;
+      canvas.width = canvasWidth;
+      canvas.height = CONFIG.canvas.height;
+      maxScroll = getMaxScroll();
+      scrollX = Math.min(scrollX, maxScroll);
+    }
+    layoutCollectionAlert();
+    characterButton.style.width = `${(CONFIG.ending.characterWidth / CONFIG.canvas.width) * 100}%`;
+    if (items.length > 0) draw();
+  }
 
   const isDeveloperMode =
     CONFIG.developerMode && window.location.hash === "#author-dev";
@@ -972,10 +997,6 @@
       nextCharacter.id = "game-character";
       nextCharacter.className = "game-character";
       nextCharacter.alt = "";
-      nextCharacter.style.left = `${((CONFIG.character.x - CONFIG.character.width / 2) / CONFIG.canvas.width) * 100}%`;
-      nextCharacter.style.top = `${((CONFIG.character.y - CONFIG.character.height / 2) / CONFIG.canvas.height) * 100}%`;
-      nextCharacter.style.width = `${(CONFIG.character.width / CONFIG.canvas.width) * 100}%`;
-      nextCharacter.style.height = `${(CONFIG.character.height / CONFIG.canvas.height) * 100}%`;
       nextCharacter.addEventListener(
         "error",
         () => reportMissingAsset(source),
@@ -985,6 +1006,10 @@
       characterElement = nextCharacter;
       nextCharacter.src = source;
     }
+    characterElement.style.left = `${((CONFIG.character.x - CONFIG.character.width / 2) / CONFIG.canvas.width) * 100}%`;
+    characterElement.style.top = `${((CONFIG.character.y - CONFIG.character.height / 2) / CONFIG.canvas.height) * 100}%`;
+    characterElement.style.width = `${(CONFIG.character.width / CONFIG.canvas.width) * 100}%`;
+    characterElement.style.height = `${(CONFIG.character.height / CONFIG.canvas.height) * 100}%`;
     characterElement.hidden = false;
   }
 
@@ -1702,6 +1727,9 @@
     });
   }
 
+  const gameResizeObserver = new ResizeObserver(resizeGame);
+  gameResizeObserver.observe(shell);
+  resizeGame();
   items = makeItems();
   updateHud();
   draw();
