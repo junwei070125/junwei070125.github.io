@@ -163,6 +163,34 @@ input:focus-visible {
   pointer-events: none;
 }
 
+.hud--death-dialogue {
+  z-index: 8;
+}
+
+.hud--death-dialogue .hud__health,
+.hud--death-dialogue .hud__stats,
+.hud--death-dialogue .hud__combo-effect {
+  display: none;
+}
+
+.hud--death-dialogue {
+  justify-content: flex-end;
+}
+
+.death-purple-overlay {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  background: #080612;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.death-purple-overlay--active {
+  opacity: 1;
+}
+
 .hud__health {
   display: flex;
   gap: clamp(0.4rem, 0.9vw, 0.85rem);
@@ -328,6 +356,80 @@ input:focus-visible {
   object-fit: cover;
   opacity: var(--jumpscare-opacity, 1);
   pointer-events: none;
+}
+
+.jumpscare-overlay--pop {
+  animation: jumpscare-pop 160ms cubic-bezier(0.16, 1.25, 0.4, 1) both;
+}
+
+@keyframes jumpscare-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5) translateX(0);
+  }
+
+  12% {
+    opacity: var(--jumpscare-opacity, 1);
+    transform: scale(1.12) translateX(-16px);
+  }
+
+  24% {
+    transform: scale(0.98) translateX(16px);
+  }
+
+  36% {
+    transform: scale(1.03) translateX(-13px);
+  }
+
+  48% {
+    transform: scale(1) translateX(13px);
+  }
+
+  60% {
+    transform: scale(1) translateX(-9px);
+  }
+
+  72% {
+    transform: scale(1) translateX(9px);
+  }
+
+  84% {
+    transform: scale(1) translateX(-4px);
+  }
+
+  92% {
+    transform: scale(1) translateX(4px);
+  }
+
+  to {
+    opacity: var(--jumpscare-opacity, 1);
+    transform: scale(1) translateX(0);
+  }
+}
+
+.black-flash-overlay {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.black-flash-overlay--active {
+  animation: black-screen-flicker var(--black-flash-duration, 90ms)
+    steps(1, end) 1;
+}
+
+@keyframes black-screen-flicker {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes collection-alert-flash {
@@ -754,23 +856,6 @@ input:focus-visible {
   pointer-events: none;
 }
 
-.failure-actions {
-  position: absolute;
-  right: 3%;
-  bottom: 3%;
-  display: flex;
-  width: min(14rem, 40%);
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-}
-
-.failure-actions .action-button,
-.failure-actions .text-button {
-  width: 100%;
-  font-size: clamp(0.7rem, 1.5vw, 1.2rem);
-}
-
 .text-button > span {
   position: relative;
   z-index: 1;
@@ -806,6 +891,10 @@ input:focus-visible {
   z-index: 4;
   inset: 0;
   pointer-events: none;
+}
+
+.ending-interaction--death {
+  z-index: 8;
 }
 
 .ending-character-button {

@@ -5,14 +5,15 @@
   const CONFIG = {
     canvas: { width: 1280, height: 720 },
     homePath: "./index.html",
+    nextGamePath: "./game2.html",
     // 作者檢查工具預設關閉；發布前請保持 false。需要檢查時以 true 開啟並使用 #author-dev。
     developerMode: false,
     background: {
       startPosition: 0,
       speed: 220, // 初始背景速度；調整遊戲一開始的速度（畫布像素／秒）。
-      accelerationStartAfterCollectedItems: 8, // 收集達指定數量後開始加速。
-      speedIncreaseAtStart: 150, // 開始加速時額外增加的速度（畫布像素／秒）。
-      speedIncreaseAtEnd: 400, // 加速至最後物件前的最高額外速度（畫布像素／秒）。
+      accelerationStartAfterCollectedItems: 5, // 收集達指定數量後開始加速。
+      speedIncreaseAtStart: 200, // 開始加速時額外增加的速度（畫布像素／秒）。
+      speedIncreaseAtEnd: 800, // 加速至最後物件前的最高額外速度（畫布像素／秒）。
       endingDecelerationPower: 2, // >>> 最後物件後減速：越大越晚減慢，抵達終點時速度仍為 0。
       background1Length: 31744, // 背景圖原始顯示寬度，單位：畫布像素。
       background2Length: 31744, // 第二層實際顯示寬度；兩層共用同一世界位移。
@@ -58,12 +59,16 @@
       },
     },
     jumpscare: {
-      displayDurationMs: 500, // 驚嚇圖顯示時間，單位：毫秒。
+      displayDurationMs: 300, // 驚嚇圖顯示時間，單位：毫秒。
       opacity: 1, // 驚嚇圖透明度，範圍 0 到 1。
       images: {
         5: "./image/game/jumpscare/worm.gif",
         14: "./image/game/jumpscare/14.png",
       },
+    },
+    blackScreenFlash: {
+      minimumDurationMs: 70,
+      maximumDurationMs: 120,
     },
     collectionAlert: {
       fontSize: 96, // 驚嘆號大小，單位：畫布像素。
@@ -134,7 +139,7 @@
         "./image/game/screen/menubg.gif",
         "./image/button/button-1.png",
         "./image/button/button-2.png",
-        "./image/game/screen/gameover.png",
+        "./image/game/screen/die.gif",
       ],
     },
   };
@@ -151,6 +156,10 @@
       director: {
         name: "主任",
         image: "./image/game/tachie/tachieB-1.png",
+      },
+      shadow: {
+        name: "???",
+        image: "./image/game/tachie/tachieC.PNG",
       },
     },
     lines: [
@@ -224,6 +233,104 @@
         speaker: "director",
         text: "希望明天能見到你，{暱稱}。",
         images: { director: "./image/game/tachie/tachieB-2.png" },
+      },
+    ],
+  };
+  const DEATH_DIALOGUE = {
+    portraits: {
+      ...ENDING_DIALOGUE.portraits,
+      director: ENDING_DIALOGUE.portraits.shadow,
+    },
+    lines: [
+      {
+        speaker: "player",
+        text: "我......死了嗎? 可是我還能動，手電筒也還握在手上。",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "player",
+        text: "......那剛剛的巡邏是夢? 好吧，哪有那麼高薪的工作，早該想到的。",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "shadow",
+        text: "你醒了。",
+        images: { director: "./image/game/tachie/tachieC.PNG" },
+      },
+      {
+        speaker: "player",
+        text: "你是誰? 這是哪?",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "shadow",
+        text: "幫你的人。 這裡是你的識海，簡單說，就是你腦袋裡面。",
+        images: { director: "./image/game/tachie/tachieC.PNG" },
+      },
+      {
+        speaker: "player",
+        text: "幫我? 我憑什麼信你?",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "shadow",
+        text: "不傻嘛，還有警惕心，但我不是來害你的，我只想請你做一件事:去找光。 這裡散落著幾個光源，把它們收集起來。",
+        images: { director: "./image/game/tachie/tachieC.PNG" },
+      },
+      {
+        speaker: "player",
+        text: "光? 我手上就有手電筒了，還要找什麼光?",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "shadow",
+        text: "那些光不一樣，它們身上有特殊的能量。 記住不要用手電筒照到它，你會看不見，也碰不到。 要把手電筒移開，它才會亮起來。",
+        images: { director: "./image/game/tachie/tachieC.PNG" },
+      },
+      {
+        speaker: "player",
+        text: "......那我收集完以後呢?",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "shadow",
+        text: "你會知道的。",
+        images: { director: "./image/game/tachie/tachieC.PNG" },
+      },
+      {
+        speaker: "player",
+        text: "又來，每次問到重點你就這樣講，我怎麼知道這不是圈套?",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "shadow",
+        text: "我不能講，現在還不能說，等你親眼看見，就會明白。",
+        images: { director: "./image/game/tachie/tachieC.PNG" },
+      },
+      {
+        speaker: "player",
+        text: "那我問最後一個。 你要我收集光，對你有什麼好處?",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "shadow",
+        text: "對我? 沒有好處。 這是為了你。",
+        images: { director: "./image/game/tachie/tachieC.PNG" },
+      },
+      {
+        speaker: "player",
+        text: "......為了我? 我們認識嗎?",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
+      },
+      {
+        speaker: "shadow",
+        text: "往前走就知道了。",
+        images: { director: "./image/game/tachie/tachieC.PNG" },
+      },
+      {
+        speaker: "player",
+        text: "我明明不認識你，但你講話的感覺，莫名的想讓我相信你。 就是因為這樣，我才更要提防你。",
+        images: { player: "./image/game/tachie/tachieA-2.png" },
       },
     ],
   };
@@ -422,8 +529,12 @@
   const gameMessagePortrait = document.querySelector("#game-message-portrait");
   const gameMessageText = document.querySelector("#game-message-text");
   const jumpscareOverlay = document.querySelector("#jumpscare-overlay");
+  const blackFlashOverlay = document.querySelector("#black-flash-overlay");
   let jumpscareTimerId = null;
   let jumpscareRequestId = 0;
+  let blackFlashCyclesRemaining = 0;
+  let blackFlashTriggers = [];
+  let nextBlackFlashIndex = 0;
   let gameMessageTypingDelayId = 0;
   let gameMessageTypingTimerId = 0;
   let gameMessageDismissTimerId = 0;
@@ -436,6 +547,10 @@
   jumpscareOverlay.addEventListener("error", () => {
     reportMissingAsset(jumpscareOverlay.getAttribute("src"));
   });
+  blackFlashOverlay.addEventListener(
+    "animationend",
+    handleBlackFlashAnimationEnd,
+  );
   const collectionAlertMarkers = [
     ...collectionAlert.querySelectorAll(".collection-alert__marker"),
   ];
@@ -487,6 +602,10 @@
   let previousFrameTime = 0;
   let flashTimerId = 0;
   let dialogueTimerId = 0;
+  let deathTimerId = 0;
+  let deathReplay = 0;
+  let activeDialogue = ENDING_DIALOGUE;
+  let dialogueMode = "ending";
   let resumeDialogueTyping = null;
   let dialogueIndex = 0;
   let isDialogueTyping = false;
@@ -534,6 +653,8 @@
 
   const isDeveloperMode =
     CONFIG.developerMode && window.location.hash === "#author-dev";
+  const gameHud = document.querySelector("#game-hud");
+  const deathPurpleOverlay = document.querySelector("#death-purple-overlay");
   const endingInteraction = document.querySelector("#ending-interaction");
   const endingDialogueScene = document.querySelector("#ending-dialogue-scene");
   const endingDialoguePanel = document.querySelector("#ending-dialogue-panel");
@@ -1108,6 +1229,7 @@
       return;
     }
     updateBackgroundScroll(deltaSeconds);
+    triggerScheduledBlackFlash();
 
     const characterX = CONFIG.character.x;
     const characterY = CONFIG.character.y;
@@ -1258,6 +1380,7 @@
   function finishGame(nextState) {
     if (state !== "running") return;
     stopAnimationLoop();
+    clearBlackFlash();
     if (nextState === "ending") freezeCharacterAnimation();
     else resetCharacterAnimation();
     state = nextState;
@@ -1265,9 +1388,11 @@
     damageVignette.classList.remove("damage-vignette--flash");
     criticalHealthVignette.classList.add("critical-health-vignette--fading");
     if (nextState === "failure") {
-      endingInteraction.hidden = true;
-      setOverlay("failure");
+      beginDeathSequence();
     } else {
+      deathPurpleOverlay.classList.remove("death-purple-overlay--active");
+      gameHud.classList.remove("hud--death-dialogue");
+      endingInteraction.classList.remove("ending-interaction--death");
       setOverlay(null);
       endingInteraction.hidden = false;
       endingDialogueScene.hidden = true;
@@ -1277,21 +1402,51 @@
       characterButton.setAttribute("aria-expanded", "false");
       dialogueIndex = 0;
       isDialogueTyping = false;
+      dialogueMode = "ending";
+      activeDialogue = ENDING_DIALOGUE;
+      endingFinishButton.querySelector("span").textContent = "查看分數";
     }
     draw();
   }
 
-  // 結局對話演出：逐字顯示、點擊補完文字，以及切換段落。
-  function clearDialogueTimer() {
-    if (dialogueTimerId) {
-      window.clearTimeout(dialogueTimerId);
-      dialogueTimerId = 0;
-    }
-    window.stopDialogueTypingSound();
+  function beginDeathSequence() {
+    if (deathTimerId) window.clearTimeout(deathTimerId);
+    dialogueMode = "death";
+    activeDialogue = DEATH_DIALOGUE;
+    dialogueIndex = 0;
+    isDialogueTyping = false;
+    deathPurpleOverlay.classList.remove("death-purple-overlay--active");
+    gameHud.classList.remove("hud--death-dialogue");
+    endingInteraction.classList.remove("ending-interaction--death");
+    endingInteraction.hidden = true;
+    endingDialogueScene.hidden = true;
+    const deathArt = document.querySelector("#death-art");
+    deathReplay += 1;
+    deathArt.src = `./image/game/screen/die.gif?death=${deathReplay}`;
+    setOverlay("failure");
+    deathTimerId = window.setTimeout(() => {
+      deathTimerId = 0;
+      beginDeathDialogue();
+    }, 3000);
+  }
+
+  function beginDeathDialogue() {
+    if (state !== "failure") return;
+    state = "dialogue";
+    setOverlay(null);
+    deathPurpleOverlay.classList.add("death-purple-overlay--active");
+    gameHud.classList.add("hud--death-dialogue");
+    endingInteraction.classList.add("ending-interaction--death");
+    endingInteraction.hidden = false;
+    characterButton.hidden = true;
+    endingDialogueScene.hidden = false;
+    endingFinishButton.querySelector("span").textContent = "往前走";
+    dialogueIndex = 0;
+    renderEndingDialogue();
   }
 
   function updateDialogueControls() {
-    const hasNextLine = dialogueIndex < ENDING_DIALOGUE.lines.length - 1;
+    const hasNextLine = dialogueIndex < activeDialogue.lines.length - 1;
     endingContinue.hidden = isDialogueTyping || !hasNextLine;
     endingFinishButton.hidden = isDialogueTyping || hasNextLine;
   }
@@ -1303,28 +1458,29 @@
   function getEndingDialogueText(line) {
     return line.text
       .replace(/\{n\}/g, () => String(collectedItemCount))
-      .replace(/\{暱稱\}/g, () => ENDING_DIALOGUE.portraits.player.name);
+      .replace(/\{暱稱\}/g, () => activeDialogue.portraits.player.name);
   }
 
   function renderEndingDialogue() {
-    const line = ENDING_DIALOGUE.lines[dialogueIndex];
-    const speaker = ENDING_DIALOGUE.portraits[line.speaker];
+    const line = activeDialogue.lines[dialogueIndex];
+    const speaker = activeDialogue.portraits[line.speaker];
     endingSpeaker.textContent = speaker.name;
     endingDialogue.textContent = "";
     const playerPortraitSource =
-      line.images?.player ?? ENDING_DIALOGUE.portraits.player.image;
+      line.images?.player ?? activeDialogue.portraits.player.image;
     setDialoguePortraitImage(endingPortraitAImage, playerPortraitSource);
     setDialoguePortraitImage(
       endingPortraitBImage,
-      line.images?.director ?? ENDING_DIALOGUE.portraits.director.image,
+      line.images?.director ?? activeDialogue.portraits.director.image,
     );
+    const isPlayerSpeaking = line.speaker === "player";
     endingPortraitA.classList.toggle(
       "ending-portrait--dimmed",
-      line.speaker !== "player",
+      !isPlayerSpeaking,
     );
     endingPortraitB.classList.toggle(
       "ending-portrait--dimmed",
-      line.speaker !== "director",
+      isPlayerSpeaking,
     );
     const speakerPortrait =
       line.speaker === "player" ? endingPortraitA : endingPortraitB;
@@ -1361,9 +1517,24 @@
     resumeDialogueTyping();
   }
 
+  // 結局對話演出：逐字顯示、點擊補完文字，以及切換段落。
+  function clearDialogueTimer() {
+    if (dialogueTimerId) {
+      window.clearTimeout(dialogueTimerId);
+      dialogueTimerId = 0;
+    }
+    window.stopDialogueTypingSound();
+  }
+
   function beginEndingDialogue() {
     if (state !== "ending") return;
     state = "dialogue";
+    dialogueMode = "ending";
+    activeDialogue = ENDING_DIALOGUE;
+    deathPurpleOverlay.classList.remove("death-purple-overlay--active");
+    gameHud.classList.remove("hud--death-dialogue");
+    endingInteraction.classList.remove("ending-interaction--death");
+    endingFinishButton.querySelector("span").textContent = "查看分數";
     characterButton.hidden = true;
     characterButton.setAttribute("aria-expanded", "true");
     endingDialogueScene.hidden = false;
@@ -1377,13 +1548,13 @@
     if (isDialogueTyping) {
       clearDialogueTimer();
       endingDialogue.textContent = getEndingDialogueText(
-        ENDING_DIALOGUE.lines[dialogueIndex],
+        activeDialogue.lines[dialogueIndex],
       );
       isDialogueTyping = false;
       updateDialogueControls();
       return;
     }
-    if (dialogueIndex >= ENDING_DIALOGUE.lines.length - 1) return;
+    if (dialogueIndex >= activeDialogue.lines.length - 1) return;
     dialogueIndex += 1;
     renderEndingDialogue();
   }
@@ -1391,6 +1562,7 @@
   function beginGame() {
     if (state !== "intro") return;
     startGameBackgroundMusic();
+    resetBlackFlashSchedule();
     state = "running";
     endingInteraction.hidden = false;
     setOverlay(null);
@@ -1435,6 +1607,7 @@
     pausedFromState = state;
     state = "paused";
     stopAnimationLoop();
+    clearBlackFlash();
     if (pausedFromState === "running") resetCharacterAnimation();
     if (pausedFromState === "dialogue") clearDialogueTimer();
     setOverlay("pause");
@@ -1498,7 +1671,12 @@
     stopAnimationLoop();
     clearPauseIntro();
     clearDialogueTimer();
+    if (deathTimerId) {
+      window.clearTimeout(deathTimerId);
+      deathTimerId = 0;
+    }
     resumeDialogueTyping = null;
+    clearBlackFlash();
     if (flashTimerId) {
       window.clearTimeout(flashTimerId);
       flashTimerId = 0;
@@ -1537,6 +1715,12 @@
     endingInteraction.hidden = true;
     endingDialogueScene.hidden = true;
     endingFinishButton.hidden = true;
+    deathPurpleOverlay.classList.remove("death-purple-overlay--active");
+    gameHud.classList.remove("hud--death-dialogue");
+    endingInteraction.classList.remove("ending-interaction--death");
+    dialogueMode = "ending";
+    activeDialogue = ENDING_DIALOGUE;
+    endingFinishButton.querySelector("span").textContent = "查看分數";
     characterButton.hidden = false;
     characterButton.setAttribute("aria-expanded", "false");
     document.querySelector("#developer-scroll").value = String(scrollX);
@@ -1548,8 +1732,12 @@
     if (
       state !== "dialogue" ||
       isDialogueTyping ||
-      dialogueIndex !== ENDING_DIALOGUE.lines.length - 1
+      dialogueIndex !== activeDialogue.lines.length - 1
     ) {
+      return;
+    }
+    if (dialogueMode === "death") {
+      window.location.href = CONFIG.nextGamePath;
       return;
     }
     const originalScore = score;
@@ -1627,8 +1815,12 @@
 
       jumpscareOverlay.src = image.getAttribute("src");
       jumpscareOverlay.hidden = false;
+      jumpscareOverlay.classList.remove("jumpscare-overlay--pop");
+      void jumpscareOverlay.offsetWidth;
+      jumpscareOverlay.classList.add("jumpscare-overlay--pop");
       jumpscareTimerId = window.setTimeout(() => {
         jumpscareOverlay.hidden = true;
+        jumpscareOverlay.classList.remove("jumpscare-overlay--pop");
         jumpscareTimerId = null;
       }, CONFIG.jumpscare.displayDurationMs);
     };
@@ -1645,6 +1837,71 @@
     const onError = () => image.removeEventListener("load", onLoad);
     image.addEventListener("load", onLoad, { once: true });
     image.addEventListener("error", onError, { once: true });
+  }
+
+  function resetBlackFlashSchedule() {
+    const firstTrigger = 0.18 + Math.random() * 0.06;
+    const intervals = [0.24, 0.19, 0.13];
+    blackFlashTriggers = [firstTrigger];
+    intervals.forEach((interval, index) => {
+      const variation = index === 0 ? 0.06 : 0.04;
+      blackFlashTriggers.push(
+        blackFlashTriggers.at(-1) + interval + Math.random() * variation,
+      );
+    });
+    nextBlackFlashIndex = 0;
+  }
+
+  function triggerScheduledBlackFlash() {
+    if (maxScroll <= 0) return;
+    const progress = scrollX / maxScroll;
+    while (
+      nextBlackFlashIndex < blackFlashTriggers.length &&
+      progress >= blackFlashTriggers[nextBlackFlashIndex]
+    ) {
+      showBlackFlash();
+      nextBlackFlashIndex += 1;
+    }
+  }
+
+  function showBlackFlash() {
+    blackFlashCyclesRemaining = 1 + Math.floor(Math.random() * 2);
+    startBlackFlashCycle();
+  }
+
+  function startBlackFlashCycle() {
+    const { minimumDurationMs, maximumDurationMs } = CONFIG.blackScreenFlash;
+    const durationMs =
+      minimumDurationMs +
+      Math.floor(Math.random() * (maximumDurationMs - minimumDurationMs + 1));
+    blackFlashOverlay.style.setProperty(
+      "--black-flash-duration",
+      `${durationMs}ms`,
+    );
+    blackFlashOverlay.classList.remove("black-flash-overlay--active");
+    void blackFlashOverlay.offsetWidth;
+    blackFlashOverlay.classList.add("black-flash-overlay--active");
+  }
+
+  function handleBlackFlashAnimationEnd(event) {
+    if (
+      event.animationName !== "black-screen-flicker" ||
+      !blackFlashOverlay.classList.contains("black-flash-overlay--active")
+    ) {
+      return;
+    }
+
+    blackFlashCyclesRemaining -= 1;
+    if (blackFlashCyclesRemaining > 0) {
+      startBlackFlashCycle();
+      return;
+    }
+    blackFlashOverlay.classList.remove("black-flash-overlay--active");
+  }
+
+  function clearBlackFlash() {
+    blackFlashOverlay.classList.remove("black-flash-overlay--active");
+    blackFlashCyclesRemaining = 0;
   }
 
   canvas.addEventListener("pointermove", (event) => {
@@ -1679,9 +1936,6 @@
     });
   });
   document
-    .querySelector("#retry-button")
-    .addEventListener("click", restartGame);
-  document
     .querySelector("#result-retry-button")
     .addEventListener("click", restartGame);
   characterButton.addEventListener("click", beginEndingDialogue);
@@ -1704,6 +1958,7 @@
   window.addEventListener("pagehide", () => {
     stopAnimationLoop();
     clearDialogueTimer();
+    if (deathTimerId) window.clearTimeout(deathTimerId);
     if (flashTimerId) window.clearTimeout(flashTimerId);
     clearPauseIntro();
   });

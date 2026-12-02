@@ -1,0 +1,1520 @@
+:root {
+  color-scheme: dark;
+  font-family: "DotGothic16", "Courier New", monospace;
+  color: #f5f0ff;
+  background: #080612;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-width: 320px;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgb(47 32 91 / 35%), transparent 58%),
+    #080612;
+}
+
+button,
+a {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ffe78a;
+  outline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.game-page {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.game-frame {
+  width: 100%;
+  height: 100%;
+}
+
+.game-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  background: #090617;
+  isolation: isolate;
+}
+
+.eid-intro-overlay {
+  position: absolute;
+  z-index: 100;
+  inset: 0;
+  background: #080612;
+}
+
+.eid-intro-overlay img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.game-character {
+  position: absolute;
+  z-index: 2;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.damage-vignette,
+.critical-health-vignette {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.damage-vignette {
+  opacity: 0;
+}
+
+.damage-vignette--flash {
+  opacity: var(--damage-vignette-opacity, 0.42);
+}
+
+.critical-health-vignette {
+  opacity: 0;
+  transition: opacity var(--critical-fade-duration, 1200ms) ease;
+}
+
+.critical-health-vignette--active {
+  opacity: var(--damage-vignette-opacity, 0.42);
+}
+
+.critical-health-vignette--fading {
+  opacity: 0;
+}
+
+.damage-vignette > span,
+.critical-health-vignette > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--damage-vignette-color, #ff243d),
+    transparent var(--damage-vignette-gradient-range, 28%),
+    transparent calc(100% - var(--damage-vignette-gradient-range, 28%)),
+    var(--damage-vignette-color, #ff243d)
+  );
+}
+
+.damage-vignette--flash > span {
+  animation: health-flash var(--health-flash-cycle-duration, 300ms)
+    steps(2, end) var(--health-flash-count, 2);
+}
+
+.critical-health-vignette--active > span {
+  animation: critical-health-pulse var(--critical-pulse-duration, 1800ms)
+    ease-in-out infinite alternate;
+}
+
+.critical-health-vignette--fading > span {
+  animation-play-state: paused;
+}
+
+@keyframes critical-health-pulse {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.hud {
+  --hud-menu-width: clamp(2.2rem, 4.5vw, 3.4rem);
+  --hud-menu-height: clamp(1.74rem, 3.56vw, 2.69rem);
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  /* 上方血量、分數與暫停按鈕下移：調整第一個百分比。 */
+  padding: 2.4% 1.6%;
+  pointer-events: none;
+}
+
+.hud__health {
+  display: flex;
+  gap: clamp(0.4rem, 0.9vw, 0.85rem);
+}
+
+.health-icon {
+  display: grid;
+  width: var(--hud-menu-height);
+  height: var(--hud-menu-height);
+  aspect-ratio: 1;
+  place-items: center;
+  color: #ff607b;
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  line-height: 1;
+  filter: drop-shadow(0 0 5px rgb(255 60 112 / 55%));
+  transform: scale(1.2);
+  transform-origin: top left;
+}
+
+.health-icon--empty {
+  color: #56475e;
+  filter: none;
+}
+
+.health-display--flash .health-icon {
+  animation: health-flash var(--health-flash-cycle-duration, 300ms)
+    steps(2, end) var(--health-flash-count, 2);
+}
+
+@keyframes health-flash {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.15;
+  }
+}
+
+.health-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hud__stats {
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  margin-right: clamp(3rem, 6vw, 5rem);
+  text-shadow: 0 2px 4px #090617;
+}
+
+.hud__score {
+  position: absolute;
+  left: 50%;
+  color: #ffe487;
+  /* 分數字體：原尺寸的 1.5 倍。 */
+  font-size: clamp(1.65rem, 3.45vw, 2.7rem);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.hud__score img {
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+}
+
+.hud__combo {
+  color: #d3bbff;
+  /* Combo 字體：原尺寸的 1.5 倍。 */
+  font-size: clamp(1.75rem, 3vw, 2rem);
+}
+
+.collection-alert {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.collection-alert__marker {
+  position: absolute;
+  color: #ff526d;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow:
+    0 0 0.15em #ff526d,
+    0 0 0.35em rgb(255 82 109 / 80%);
+  transform: translate(-50%, -50%);
+  animation: collection-alert-flash 460ms steps(2, end) infinite;
+}
+
+.game-message {
+  /* 對話框外觀與尺寸：可調整外框顏色/粗細、最大寬度、文字大小及底部位置。 */
+  --game-message-border-color: rgb(113, 227, 158);
+  --game-message-border-width: 2px;
+  --game-message-max-width: 78%;
+  --game-message-font-size: clamp(1rem, 2vw, 1.55rem);
+  --game-message-bottom: 9%;
+  --game-message-avatar-size: clamp(3.5rem, 8vw, 6rem);
+  position: absolute;
+  z-index: 6;
+  bottom: var(--game-message-bottom);
+  left: 50%;
+  display: flex;
+  width: fit-content;
+  max-width: var(--game-message-max-width);
+  min-height: calc(var(--game-message-avatar-size) * 0.72);
+  align-items: center;
+  padding: 0.45em 1.25em 0.45em calc(var(--game-message-avatar-size) * 0.62);
+  border: var(--game-message-border-width) solid
+    var(--game-message-border-color);
+  border-radius: 999px;
+  color: var(--game-message-border-color);
+  background: transparent;
+  font-size: var(--game-message-font-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: translateX(-50%) scale(0.8);
+}
+
+.game-message--pop {
+  animation: game-message-pop 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.game-message__portrait {
+  position: absolute;
+  left: 0;
+  width: var(--game-message-avatar-size);
+  height: var(--game-message-avatar-size);
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform: translateX(-50%);
+}
+
+.game-message__text {
+  display: block;
+  opacity: 0;
+}
+
+.game-message--typing .game-message__text {
+  opacity: 1;
+}
+
+@keyframes game-message-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.16);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(0.8);
+  }
+}
+
+.jumpscare-overlay {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--jumpscare-opacity, 1);
+  pointer-events: none;
+}
+
+.jumpscare-overlay--pop {
+  animation: jumpscare-pop 160ms cubic-bezier(0.16, 1.25, 0.4, 1) both;
+}
+
+@keyframes jumpscare-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5) translateX(0);
+  }
+
+  12% {
+    opacity: var(--jumpscare-opacity, 1);
+    transform: scale(1.12) translateX(-16px);
+  }
+
+  24% {
+    transform: scale(0.98) translateX(16px);
+  }
+
+  36% {
+    transform: scale(1.03) translateX(-13px);
+  }
+
+  48% {
+    transform: scale(1) translateX(13px);
+  }
+
+  60% {
+    transform: scale(1) translateX(-9px);
+  }
+
+  72% {
+    transform: scale(1) translateX(9px);
+  }
+
+  84% {
+    transform: scale(1) translateX(-4px);
+  }
+
+  92% {
+    transform: scale(1) translateX(4px);
+  }
+
+  to {
+    opacity: var(--jumpscare-opacity, 1);
+    transform: scale(1) translateX(0);
+  }
+}
+
+.black-flash-overlay {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.black-flash-overlay--active {
+  animation: black-screen-flicker var(--black-flash-duration, 90ms)
+    steps(1, end) 1;
+}
+
+@keyframes black-screen-flicker {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes collection-alert-flash {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.image-button {
+  position: relative;
+  display: inline-grid;
+  min-width: 0;
+  place-items: center;
+  border: 1px solid rgb(238 220 255 / 50%);
+  color: #fff8df;
+  background: linear-gradient(135deg, #6746a6, #38255f);
+  box-shadow:
+    0 4px 0 #201439,
+    0 0 14px rgb(169 129 255 / 24%);
+  transition:
+    transform 120ms ease,
+    filter 120ms ease;
+}
+
+.image-button:hover:not(:disabled) {
+  filter: brightness(1.2);
+  transform: translateY(-2px);
+}
+
+.image-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #201439;
+}
+
+.image-button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.65);
+  opacity: 0.55;
+}
+
+.image-button > span {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * button-1 / button-2 共用按鈕底圖：hover 顯示外光暈，按下時切換 button-2。
+ * 調整底圖位置與縮放可改 ::before 的 inset / background-size。
+ */
+.action-button,
+.text-button,
+.intro-name-form button {
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    transform 120ms ease,
+    filter 120ms ease;
+}
+
+/* button.png 底圖按鈕文字統一維持單行。 */
+.action-button > span,
+.text-button > span,
+.intro-name-form button > span {
+  max-width: none;
+  overflow-wrap: normal;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.action-button::before,
+.text-button::before,
+.intro-name-form button::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: url("../image/button/button-1.png") center / contain no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.action-button:hover:not(:disabled),
+.text-button:hover,
+.intro-name-form button:hover:not(:disabled) {
+  filter: drop-shadow(0 0 0.75rem #00ff95);
+}
+
+.text-button:hover {
+  transform: translateY(-2px);
+}
+
+.action-button:active:not(:disabled),
+.text-button:active,
+.intro-name-form button:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.action-button:active:not(:disabled)::before,
+.text-button:active::before,
+.intro-name-form button:active:not(:disabled)::before {
+  background-image: url("../image/button/button-2.png");
+}
+
+.action-button,
+.text-button,
+.intro-name-form button {
+  color: #38255f;
+}
+
+.intro-name-form button:active:not(:disabled) {
+  transform: translate(-50%, 1px);
+}
+
+.menu-button {
+  margin-left: auto;
+  width: var(--hud-menu-width);
+  aspect-ratio: 48 / 38;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+.hud__menu {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--hud-menu-width);
+  height: var(--hud-menu-height);
+}
+
+.hud__combo-effect {
+  position: absolute;
+  top: calc(100% + 1rem);
+  right: -4rem;
+  width: clamp(12rem, 20vw, 18rem);
+  aspect-ratio: 16 / 9;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+}
+
+.menu-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 1;
+}
+
+.overlay {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  overflow: auto;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(8 5 19 / 78%);
+  backdrop-filter: blur(4px);
+}
+
+.overlay--intro {
+  z-index: 6;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.overlay--intro .intro-card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #080612;
+  box-shadow: none;
+}
+
+.overlay--intro .instruction-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+
+.overlay--intro .instruction-hints {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay--intro .instruction-hints p {
+  position: absolute;
+  width: 41%;
+  margin: 0;
+  color: #f5f0ff;
+  font-size: clamp(0.75rem, 1.5vw, 1.1rem);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 6px #080612;
+  white-space: nowrap;
+}
+
+.overlay--intro .instruction-hints__left {
+  /* 對齊左側橢圓下方；調整 top 可上下移動。 */
+  top: 68%;
+  left: 10%;
+}
+
+.overlay--intro .instruction-hints__right {
+  /* 對齊右側橢圓下方；調整 top 可上下移動。 */
+  top: 68%;
+  right: 10%;
+}
+
+.overlay--intro .fallback-instructions {
+  position: absolute;
+  z-index: 1;
+  top: 5%;
+  left: 5%;
+  display: grid;
+  width: 90%;
+  justify-items: center;
+  gap: clamp(0.35rem, 1vh, 0.8rem);
+  color: #f5f0ff;
+  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+  text-align: center;
+  text-shadow: 0 2px 6px #080612;
+}
+
+.overlay--intro .action-button {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 2%;
+  left: 0;
+  margin: 0 auto;
+}
+
+.dialog-card {
+  position: relative;
+  display: grid;
+  width: min(92%, 34rem);
+  justify-items: center;
+  gap: 0.8rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid rgb(214 188 255 / 62%);
+  background: linear-gradient(145deg, rgb(36 25 61 / 97%), rgb(15 12 30 / 98%));
+  box-shadow: 0 0 42px rgb(114 78 193 / 36%);
+  text-align: center;
+}
+
+.dialog-card h1,
+.dialog-card h2,
+.dialog-card p {
+  margin: 0;
+}
+
+.dialog-card h1,
+.dialog-card h2 {
+  color: #ffe99e;
+  font-weight: 400;
+}
+
+.dialog-card h1 {
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+}
+
+.dialog-card h2 {
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+}
+
+.dialog-card p {
+  line-height: 1.65;
+}
+
+.eyebrow {
+  color: #bda2f2;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+}
+
+.carefull {
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  transform: translateY(3rem);
+}
+
+.carefull__health {
+  color: rgb(212, 60, 144);
+}
+
+.instruction-art,
+.menu-art,
+.result-art {
+  display: none;
+  max-width: 100%;
+  max-height: 18vh;
+  object-fit: contain;
+}
+
+.fallback-instructions {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.action-button {
+  /* 尺寸參數：改 width 調整大小；維持 button-1 素材比例，位置由 dialog-card grid 控制。 */
+  width: min(18rem, 75vw);
+  aspect-ratio: 309 / 175;
+  padding: 0.65rem 1rem;
+  /* button.png 按鈕文字大小：調整此值。 */
+  font-size: clamp(1.2rem, 2.8vw, 1.5rem);
+}
+
+.pause-card {
+  width: min(90%, 28rem);
+}
+
+.pause-card .menu-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.overlay--pause {
+  z-index: 20;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: #080612;
+  backdrop-filter: none;
+}
+
+.overlay--pause .pause-card {
+  position: absolute;
+  inset: 0;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 0.8rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.overlay--pause .pause-card > :not(.menu-art) {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.overlay--pause .pause-card.pause-card--ready > :not(.menu-art) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.result-card .result-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+
+.text-button {
+  position: relative;
+  display: inline-grid;
+  width: min(14rem, 60vw);
+  aspect-ratio: 309 / 175;
+  place-items: center;
+  padding: 0.4rem 0.8rem;
+  /* button.png 按鈕文字大小：調整此值。 */
+  font-size: clamp(1.2rem, 2.5vw, 1.4rem);
+}
+
+.overlay--failure {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.failure-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.failure-actions {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  display: flex;
+  width: min(14rem, 40%);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.failure-actions .action-button,
+.failure-actions .text-button {
+  width: 100%;
+  font-size: clamp(0.7rem, 1.5vw, 1.2rem);
+}
+
+.text-button > span {
+  position: relative;
+  z-index: 1;
+}
+
+.developer-panel {
+  position: absolute;
+  z-index: 4;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  display: grid;
+  width: min(18rem, 45%);
+  gap: 0.45rem;
+  padding: 0.65rem;
+  color: #fff;
+  background: rgb(10 8 20 / 85%);
+  font:
+    0.75rem "Courier New",
+    monospace;
+}
+
+.developer-panel label {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.developer-panel input {
+  width: 100%;
+}
+
+.ending-interaction {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ending-character-button {
+  /* 驚嘆號外觀：可調整文字顏色、字體大小與圖片上方間距。 */
+  --ending-character-label-color: rgb(255, 255, 255);
+  --ending-character-label-font-size: clamp(2.25rem, 3vw, 2.5rem);
+  --ending-character-label-offset: 0.35rem;
+  position: absolute;
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  color: rgb(212, 60, 144);
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    filter 120ms ease,
+    transform 120ms ease;
+}
+
+.ending-character-button:hover {
+  filter: brightness(1.2) drop-shadow(0 0 0.6rem #ffe99e);
+  transform: translateY(-3px);
+}
+
+.ending-character-button img {
+  display: block;
+  width: 100%;
+  height: 85%;
+  object-fit: contain;
+}
+
+.ending-character-button span {
+  position: absolute;
+  bottom: calc(100% + var(--ending-character-label-offset));
+  left: 50%;
+  padding: 0;
+  color: var(--ending-character-label-color);
+  background: transparent;
+  font-size: var(--ending-character-label-font-size);
+  text-shadow: 0 1px 5px #000;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.ending-dialogue-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgb(8 5 19 / 60%);
+  backdrop-filter: blur(2px);
+  pointer-events: auto;
+}
+
+.ending-fade-overlay {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+.ending-fade-overlay--active {
+  opacity: 1;
+}
+
+.final-ending-screen {
+  position: absolute;
+  z-index: 31;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.final-ending-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.final-ending-copy {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: clamp(1.5rem, 5vw, 4.5rem);
+  width: min(38vw, 30rem);
+  padding: clamp(1rem, 2.5vw, 2rem);
+  transform: translateY(-50%);
+  border-left: 3px solid rgb(255 255 255 / 90%);
+  background: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 72%),
+    rgb(0 0 0 / 24%)
+  );
+  color: #fff;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 90%);
+}
+
+.final-ending-copy h1 {
+  margin: 0 0 0.4em;
+  font-size: clamp(2rem, 4.8vw, 4.25rem);
+  letter-spacing: 0.18em;
+  line-height: 1.15;
+}
+
+.final-ending-copy p {
+  margin: 0;
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+.final-ending-home-button {
+  position: absolute;
+  z-index: 1;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1rem, 3vh, 2rem);
+  width: clamp(9rem, 16vw, 14rem);
+  font-size: clamp(1rem, 1.8vw, 1.4rem);
+}
+
+@media (max-width: 620px) {
+  .final-ending-copy {
+    left: clamp(1rem, 5vw, 2rem);
+    width: 82vw;
+  }
+}
+
+.ending-portrait {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: filter 180ms ease;
+  pointer-events: none;
+}
+
+.ending-portrait--dimmed {
+  filter: brightness(0.38);
+}
+
+.ending-portrait--speaking {
+  animation: speaker-hop 420ms ease-out;
+}
+
+@keyframes speaker-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-14px);
+  }
+
+  68% {
+    transform: translateY(0);
+  }
+
+  84% {
+    transform: translateY(-4px);
+  }
+}
+
+.ending-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ending-dialogue-panel {
+  position: absolute;
+  display: grid;
+  min-height: 22%;
+  /* 左右內距加大，推移姓名與文字；上下內距維持原值。 */
+  gap: 0.35rem;
+  padding: clamp(1.5rem, 2vw, 1.75rem) clamp(2.25rem, 4vw, 2.5rem);
+  border: 1px solid rgb(214 188 255 / 75%);
+  border-radius: 0.35rem;
+  color: #f5f0ff;
+  background: rgb(15 12 30 / 96%);
+  box-shadow: 0 0 1.5rem rgb(114 78 193 / 36%);
+  font: inherit;
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ending-dialogue-speaker {
+  width: fit-content;
+  color: #ffe99e;
+  /* 說話者名稱字體大小（序章與結局共用）。 */
+  font-size: clamp(1.2rem, 1.5vw, 1.5rem);
+}
+
+.ending-dialogue {
+  display: block;
+  min-height: 2.8em;
+  padding-right: 5rem;
+  line-height: 1.6;
+  /* 對話內文字體大小（序章與結局共用）。 */
+  font-size: clamp(1.2rem, 1.5vw, 1.5rem);
+}
+
+.ending-dialogue-continue {
+  position: absolute;
+  /* 「繼續」提示在對話框內的位置與字體大小。 */
+  padding: clamp(1.5rem, 2vw, 1.75rem) clamp(2.25rem, 4vw, 2.5rem);
+  right: 0%;
+  bottom: 0%;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: #ffe99e;
+  font-size: clamp(0.6rem, 1vw, 0.85rem);
+}
+
+.ending-dialogue-continue span {
+  display: inline-block;
+  font-size: 0.8em;
+  animation: dialogue-bob 650ms ease-in-out infinite alternate;
+}
+
+@keyframes dialogue-bob {
+  to {
+    transform: translateY(4px);
+  }
+}
+
+.result-list {
+  position: absolute;
+  top: var(--result-details-top);
+  left: var(--result-details-left);
+  display: grid;
+  width: var(--result-details-width);
+  height: var(--result-details-height);
+  align-content: space-around;
+  gap: 0;
+  margin: 0;
+  color: var(--result-text-color);
+  font-size: var(--result-details-font-size);
+  font-weight: 700;
+  text-align: left;
+}
+
+.result-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2em 0;
+}
+
+.result-list dd {
+  margin: 0;
+  color: var(--result-text-color);
+  text-align: right;
+}
+
+.result-list .result-player {
+  justify-content: flex-start;
+  font-size: var(--result-name-font-size);
+}
+
+.result-list .result-total {
+  position: absolute;
+  top: var(--result-total-top);
+  left: var(--result-total-left);
+  display: grid;
+  width: var(--result-total-width);
+  justify-items: center;
+  gap: 0.3em;
+  font-size: var(--result-total-label-font-size);
+  text-align: center;
+}
+
+.result-list .result-total dd {
+  font-size: var(--result-total-score-font-size);
+}
+
+.overlay--result {
+  /* 分數文字顏色：布告欄背景的深紫色。 */
+  --result-text-color: #1b0829;
+
+  /* 結算字體大小：分數明細、暱稱、總分標籤、總分數字、按鈕文字。 */
+  --result-details-font-size: clamp(0vw, 1.5vw, 2.5vh);
+  --result-name-font-size: 2em;
+  --result-total-label-font-size: 1.25em;
+  --result-total-score-font-size: 1.25em;
+  --result-action-font-size: clamp(0vw, 1.5vw, 2.5vh);
+
+  /* 結算文字位置：分數明細區域相對整張背景的位置與尺寸。 */
+  --result-details-top: 26.5%;
+  --result-details-left: 27.5%;
+  --result-details-width: 24%;
+  --result-details-height: 29%;
+
+  /* 總分相對分數明細區的位置；可調整 top / left / width。 */
+  --result-total-top: 25%;
+  --result-total-left: calc(100% + 18%);
+  --result-total-width: 43%;
+
+  /* 下方按鈕列的位置與尺寸；可調整 top / left / width / gap。 */
+  --result-actions-top: 66%;
+  --result-actions-left: 50%;
+  --result-actions-width: 30%;
+  --result-actions-gap: 3%;
+
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.overlay--result .result-card {
+  position: absolute;
+  inset: 0;
+}
+
+.result-actions {
+  position: absolute;
+  top: var(--result-actions-top);
+  left: var(--result-actions-left);
+  display: flex;
+  width: var(--result-actions-width);
+  justify-content: center;
+  gap: var(--result-actions-gap);
+  transform: translateX(-50%);
+}
+
+.result-actions .action-button,
+.result-actions .text-button {
+  width: 48.5%;
+  min-width: 0;
+  flex: 1 1 0;
+  font-size: var(--result-action-font-size);
+}
+
+.result-actions .text-button {
+  margin: 0;
+}
+
+@media (max-width: 620px) {
+  .dialog-card {
+    gap: 0.55rem;
+    padding: 0.9rem;
+  }
+
+  .fallback-instructions {
+    gap: 0.45rem;
+    font-size: 0.78rem;
+  }
+
+  .action-button {
+    padding: 0.35rem 0.65rem;
+  }
+
+  .overlay--intro .action-button {
+    bottom: 1%;
+    width: min(14rem, 50vw);
+    /* button.png 開始按鈕（窄螢幕）文字大小：調整此值。 */
+    font-size: clamp(0.9rem, 3.2vw, 1.15rem);
+  }
+
+  .overlay--intro .instruction-hints p {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .ending-portrait--speaking {
+    animation: none;
+  }
+
+  .collection-alert__marker {
+    animation: none;
+  }
+}
+
+.hud {
+  z-index: 8;
+  align-items: flex-start;
+}
+
+.hud__score {
+  color: #ffe487;
+  font-size: clamp(1.25rem, 2.8vw, 2rem);
+  text-shadow: 0 2px 4px #090617;
+}
+
+.overlay--intro .instruction-art {
+  display: block;
+}
+
+.overlay--intro .fallback-instructions {
+  color: #fff;
+  text-shadow: 0 2px 6px #080612;
+}
+
+.puzzle-screen,
+.image-reveal-screen {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgb(8 5 19 / 86%);
+}
+
+.puzzle-layout {
+  position: relative;
+  width: min(100%, 177.7778vh);
+  width: min(100%, 177.7778dvh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.puzzle-instruction {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 4%;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  color: #ffe99e;
+  font-size: clamp(1rem, 2.2vw, 1.6rem);
+  text-shadow: 0 2px 5px #080612;
+  transform: translateX(-50%);
+}
+
+.puzzle-board {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.puzzle-target,
+.puzzle-piece {
+  position: absolute;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  transform: translate(-50%, -50%) scale(var(--puzzle-scale, 0.18));
+  transform-origin: center;
+}
+
+.puzzle-target {
+  z-index: 0;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.puzzle-piece {
+  z-index: 1;
+  object-fit: contain;
+  cursor: grab;
+  filter: drop-shadow(0 5px 8px rgb(0 0 0 / 65%));
+  touch-action: none;
+  user-select: none;
+}
+
+.puzzle-piece:active {
+  z-index: 2;
+  cursor: grabbing;
+}
+
+.image-reveal-screen {
+  z-index: 7;
+  padding: 0;
+}
+
+.image-reveal-layout > img {
+  position: absolute;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: initial;
+  transform: translate(-50%, -50%) scale(var(--puzzle-scale, 0.18));
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.image-reveal-screen .action-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(18rem, 20vw);
+  transform: translateX(-50%);
+}
+
+.image-reveal-screen .action-button:hover:not(:disabled) {
+  transform: translate(-50%, -2px);
+}
+
+.letter-screen {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 4vh 4vw;
+  background: rgb(8 5 19 / 72%);
+}
+
+.letter-card {
+  display: flex;
+  flex-direction: column;
+  width: min(88vw, 56rem);
+  height: min(80vh, 44rem);
+  min-height: min(18rem, 70vh);
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 2px solid #111;
+  color: #171717;
+  background: #fff;
+  box-shadow: 0 0 2rem rgb(0 0 0 / 45%);
+}
+
+.letter-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+  transition: scrollbar-color 180ms ease;
+}
+
+.letter-content::-webkit-scrollbar {
+  width: 0.45rem;
+}
+
+.letter-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.letter-content::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: transparent;
+  transition: background-color 180ms ease;
+}
+
+.letter-content--scrolling {
+  scrollbar-color: #c7c7c7 transparent;
+}
+
+.letter-content--scrolling::-webkit-scrollbar-thumb {
+  background-color: #c7c7c7;
+}
+
+.letter-content p {
+  margin: 0 0 1em;
+}
+
+.letter-continue-button {
+  flex: none;
+  align-self: center;
+  margin-top: 1rem;
+  padding: 0.65em 2em;
+  border: 1px solid #171717;
+  color: #fff;
+  background: #252525;
+  font: inherit;
+  cursor: pointer;
+}
+
+.letter-continue-button:hover {
+  background: #444;
+}
+
+.memory-screen {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #000;
+}
+
+.memory-screen p {
+  margin: 0;
+  padding: 0 1rem;
+  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+.ending-interaction {
+  z-index: 7;
+}
+
+.ending-dialogue-scene {
+  z-index: 1;
+}
+
+@media (max-width: 620px) {
+  .puzzle-instruction {
+    top: 8%;
+    width: 90%;
+    text-align: center;
+  }
+
+  .image-reveal-screen .action-button {
+    width: min(13rem, 52vw);
+  }
+}

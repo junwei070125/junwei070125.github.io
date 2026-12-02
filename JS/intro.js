@@ -2,7 +2,7 @@
   "use strict";
 
   const INTRO_DIALOGUE = {
-    speaker: "???",
+    speaker: "我",
     typingSpeedMs: 45,
     finishButton: {
       // 序章對話結尾按鈕文字，可在此修改。
@@ -125,6 +125,7 @@
       nameInput.focus();
       return;
     }
+    sessionStorage.setItem("travelerName", travelerName);
     window.location.href = `./game.html?traveler=${encodeURIComponent(travelerName)}`;
   });
 

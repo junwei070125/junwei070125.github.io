@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Light the Void 第二階段" />
+    <title>Light the Void..</title>
+    <link rel="icon" href="./image/game/icon/icon.png" />
+    <link rel="stylesheet" href="./CSS/game2.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <section class="game-frame" aria-label="第二階段遊戲畫面">
+        <div class="game-shell">
+          <div
+            id="eid-intro-overlay"
+            class="eid-intro-overlay"
+            aria-hidden="true"
+          >
+            <img
+              id="eid-intro-image"
+              src="./image/game/screen/eid.gif"
+              alt=""
+            />
+          </div>
+          <canvas
+            id="game-canvas"
+            width="1280"
+            height="720"
+            aria-label="移動角色並收集物件"
+          ></canvas>
+          <img
+            id="game-character"
+            class="game-character"
+            src="./image/game/character/character-1.gif"
+            alt=""
+            hidden
+          />
+
+          <div class="hud" aria-live="polite" hidden>
+            <span class="hud__score" id="score-display">收集光芒 0 / 5</span>
+            <button
+              class="image-button menu-button"
+              id="pause-button"
+              type="button"
+              aria-label="暫停遊戲"
+              title="暫停遊戲"
+            >
+              <img src="./image/game/icon/menu.png" alt="" />
+            </button>
+          </div>
+
+          <section
+            class="puzzle-screen"
+            id="puzzle-screen"
+            aria-label="拼圖遊戲"
+            hidden
+          >
+            <div class="puzzle-layout" id="puzzle-layout">
+              <p class="puzzle-instruction">
+                剛剛找到的碎紙，好像可以拼在一起...?
+              </p>
+              <div
+                class="puzzle-board"
+                id="puzzle-board"
+                aria-label="拼圖區"
+              ></div>
+            </div>
+          </section>
+
+          <section
+            class="image-reveal-screen"
+            id="image-reveal-screen"
+            aria-label="完成的圖片"
+            hidden
+          >
+            <div
+              class="puzzle-layout image-reveal-layout"
+              id="image-reveal-layout"
+            >
+              <img
+                id="revealed-image"
+                src="./image/game/CG/pic-1.png"
+                alt="拼圖完成後顯示的第一張圖片"
+              />
+            </div>
+            <button
+              class="image-button action-button"
+              id="image-continue-button"
+              type="button"
+            >
+              <span>背面好像還有東西?</span>
+            </button>
+          </section>
+
+          <section
+            class="letter-screen"
+            id="letter-screen"
+            aria-label="信件"
+            hidden
+          >
+            <article class="letter-card">
+              <div
+                class="letter-content"
+                id="letter-content"
+                tabindex="0"
+                aria-label="信件內容"
+              >
+                <p>給一直往前走的你：</p>
+                <p>這張卡片,我不知道重寫了幾次。</p>
+                <p>
+                  我從來沒有替這一天做過準備, 我知道你很白目,遇到事總是衝第一個,
+                  每次其實都有些後怕,可能我也被你傻氣感染了吧,也變得抱有僥倖心理。
+                </p>
+                <p>
+                  有些話,沒來得及跟你講,可是你應該也看不到了,也挺好,你看到的話應該會笑我矯情。
+                </p>
+                <p>
+                  你是我生命中很重要的人,我沒這麼對你說過,我們從小一起長大,你這個人從小就很混蛋,可是笨蛋就是想的東西少一些顧慮也會少一些,其實也還不錯,至少活的很快樂,很多時候我會跟你置氣,我也常常拉不下臉跟你道歉,但你總是沒心沒肺的包容我,總是主動過來給我台階下,
+                  可唯獨那一場架,我這輩子都不會忘記的......我說了很多難聽的話,可是是真的阿,我那時特別憤怒,我覺得你總是在拿自己的生命開玩笑,我們吵的挺凶的吧，我特別後悔我那時候要氣著說不想管你，也不攔你了,你死不死都跟我沒關係了
+                </p>
+                <p>誰知道呢....一語成讖。</p>
+                <p>
+                  我那時也覺得言重了,我甚至想好我這次確實不能在不要臉的等你主動過來給我遞台階了,
+                  甚至訂好了我們最常去的那家餐廳,想跟你好好的道歉。
+                </p>
+                <p>我一直以為還有明天。</p>
+                <p>
+                  疏散原本很順利,可是清點人數的時候,我發現少了一個孩子。我很慌張阿,可是沒辦法我得冷靜下來想對策,可是想得太慢,一切都是因為太慢了,道歉太慢了,思考太慢了,所以總是差一步。
+                </p>
+                <p>你沒等我說完,就衝進去了。</p>
+                <p>我抓住了你的手,可是我抓不住義無反顧的你。</p>
+                <p>
+                  我也常常在想,如果我那時候在自私一點,在更用力一點,如果我知道你可能不會在回來了...我會不會....在更努力一點?
+                </p>
+                <p>
+                  如果我做得更好一點,疏散時再多留意一些,是不是就不會出現這樣的疏漏?是不是就不會讓你再一次身陷險境?
+                </p>
+                <p>
+                  你每次都說你沒事,說你不是好好的嗎。是呀...不是總是好好的嗎......
+                  以至於我到現在常常都還是會恍惚,或許是一場夢呢?
+                </p>
+                <p>
+                  一場比較長但是很痛苦的惡夢呢?醒來了就依舊能看到你這個傻子,在警衛室偷偷摸魚,然後看見我就笑罵兩句。
+                </p>
+                <p>
+                  在那之後我沒有離開這所學校。這裡有我們從小到大一起走過的每一個地方,我捨不得走。我想把這些留下來,哪怕只是一點點。
+                </p>
+                <p>
+                  對不起。
+                  我很沒用。沒來得及說的抱歉,可能傳遞不到你那邊了。還有......謝謝你,謝謝你曾出現在我的生命裡。見義勇為的傻子,希望下輩子老天爺會眷顧你,再多給你一點好運氣,少跌幾次倒,
+                  順順利利的走完整你的人生。
+                </p>
+                <p>對不起。</p>
+              </div>
+              <button
+                class="letter-continue-button"
+                id="letter-continue-button"
+                type="button"
+              >
+                我想起來了。
+              </button>
+            </article>
+          </section>
+
+          <section
+            class="memory-screen"
+            id="memory-screen"
+            aria-label="回憶"
+            hidden
+          >
+            <p id="memory-text" aria-live="polite"></p>
+          </section>
+
+          <section class="ending-interaction" id="ending-interaction" hidden>
+            <section
+              class="ending-dialogue-scene"
+              id="ending-dialogue-scene"
+              hidden
+            >
+              <div
+                class="ending-portrait"
+                id="ending-portrait-a"
+                aria-hidden="true"
+              >
+                <img src="./image/game/tachie/tachieA-1.png" alt="" />
+              </div>
+              <div
+                class="ending-portrait"
+                id="ending-portrait-b"
+                aria-hidden="true"
+              >
+                <img src="./image/game/tachie/tachieB-1.PNG" alt="" />
+              </div>
+              <button
+                class="ending-dialogue-panel"
+                id="ending-dialogue-panel"
+                type="button"
+                aria-live="polite"
+                aria-label="對話，點擊繼續"
+              >
+                <span
+                  class="ending-dialogue-speaker"
+                  id="ending-speaker"
+                ></span>
+                <span id="ending-dialogue" class="ending-dialogue"></span>
+                <span
+                  class="ending-dialogue-continue"
+                  id="ending-continue"
+                  hidden
+                >
+                  繼續 <span aria-hidden="true">▼</span>
+                </span>
+              </button>
+            </section>
+          </section>
+
+          <section class="overlay overlay--intro" id="intro-overlay">
+            <div class="dialog-card intro-card">
+              <img
+                class="instruction-art"
+                src="./image/game/screen/howtoplay.gif"
+                alt="玩法介紹"
+              />
+              <div class="fallback-instructions">
+                <h1 class="eyebrow">HOW TO PLAY</h1>
+                <p class="carefull">
+                  收集黑暗中的光線，找回已丟失的<span class="carefull__health"
+                    >希望</span
+                  >
+                </p>
+              </div>
+              <div class="instruction-hints">
+                <p class="instruction-hints__left">點擊畫面跳躍!</p>
+                <p class="instruction-hints__right">移動滑鼠旋轉光束!</p>
+              </div>
+              <button
+                class="image-button action-button"
+                id="start-button"
+                type="button"
+              >
+                <span>開始遊戲</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="overlay overlay--pause" id="pause-overlay" hidden>
+            <div class="dialog-card pause-card">
+              <img
+                class="menu-art"
+                src="./image/game/screen/menubg.gif"
+                alt=""
+              />
+              <p class="eyebrow">PAUSED</p>
+              <h2>暫停</h2>
+              <button
+                class="image-button action-button"
+                id="home-button"
+                type="button"
+              >
+                <span>返回主畫面</span>
+              </button>
+              <button
+                class="image-button action-button"
+                id="resume-button"
+                type="button"
+              >
+                <span>繼續遊戲</span>
+              </button>
+              <button
+                class="image-button action-button"
+                id="pause-retry-button"
+                type="button"
+              >
+                <span>重新開始</span>
+              </button>
+            </div>
+          </section>
+
+          <section
+            class="overlay overlay--failure"
+            id="failure-overlay"
+            aria-label="遊戲失敗"
+            hidden
+          >
+            <img
+              class="failure-art"
+              src="./image/game/screen/gameover.png"
+              alt=""
+              aria-hidden="true"
+            />
+            <div class="failure-actions">
+              <button
+                class="image-button action-button"
+                id="retry-button"
+                type="button"
+              >
+                <span>再次復活</span>
+              </button>
+              <button class="text-button" data-go-home type="button">
+                <span>返回主畫面</span>
+              </button>
+            </div>
+          </section>
+
+          <div
+            class="ending-fade-overlay"
+            id="ending-fade-overlay"
+            aria-hidden="true"
+            hidden
+          ></div>
+          <section
+            class="final-ending-screen"
+            id="final-ending-screen"
+            aria-label="結局畫面"
+            hidden
+          >
+            <img
+              class="final-ending-art"
+              src="./image/game/screen/ending1.png"
+              alt="結局插圖"
+            />
+            <div class="final-ending-copy">
+              <h1>真結局</h1>
+              <p>Make Peace with the Past</p>
+            </div>
+            <button
+              class="image-button action-button final-ending-home-button"
+              id="final-ending-home-button"
+              data-go-home
+              type="button"
+            >
+              <span>返回主畫面</span>
+            </button>
+          </section>
+        </div>
+      </section>
+    </main>
+    <audio
+      id="game-bgm"
+      src="./audio/gameBGM.mp3"
+      preload="auto"
+      loop
+      aria-hidden="true"
+    ></audio>
+    <script src="./JS/audio.js" defer></script>
+    <script src="./JS/game2.js" defer></script>
+  </body>
+</html>

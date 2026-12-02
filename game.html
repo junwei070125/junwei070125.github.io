@@ -104,7 +104,13 @@
             </section>
           </div>
 
-          <div class="hud" aria-live="polite">
+          <div
+            class="death-purple-overlay"
+            id="death-purple-overlay"
+            aria-hidden="true"
+          ></div>
+
+          <div class="hud" id="game-hud" aria-live="polite">
             <div
               class="hud__health"
               id="health-display"
@@ -164,7 +170,11 @@
             aria-atomic="true"
             hidden
           >
-            <img class="game-message__portrait" id="game-message-portrait" alt="" />
+            <img
+              class="game-message__portrait"
+              id="game-message-portrait"
+              alt=""
+            />
             <span class="game-message__text" id="game-message-text"></span>
           </aside>
 
@@ -175,6 +185,11 @@
             aria-hidden="true"
             hidden
           />
+          <div
+            class="black-flash-overlay"
+            id="black-flash-overlay"
+            aria-hidden="true"
+          ></div>
 
           <aside class="developer-panel" id="developer-panel" hidden>
             <label>
@@ -278,25 +293,12 @@
           >
             <img
               class="failure-art"
-              src="./image/game/screen/gameover.png"
+              id="death-art"
+              src="./image/game/screen/die.gif"
               alt=""
               aria-hidden="true"
-              data-asset-label="遊戲失敗背景 gameover.png"
+              data-asset-label="死亡畫面 die.gif"
             />
-            <div class="failure-actions">
-              <button
-                class="image-button action-button"
-                id="retry-button"
-                type="button"
-              >
-                <!-- 按鈕文字可修改：重新開始 -->
-                <span>重新開始</span>
-              </button>
-              <button class="text-button" data-go-home type="button">
-                <!-- 按鈕文字可修改：返回主畫面 -->
-                <span>返回主畫面</span>
-              </button>
-            </div>
           </section>
 
           <section
@@ -308,7 +310,7 @@
             <div class="result-card">
               <img
                 class="result-art"
-                src="./image/game/screen/result.png"
+                src="./image/game/screen/result.gif"
                 alt=""
                 data-asset-label="結算布告欄背景 result.png"
               />
@@ -349,7 +351,6 @@
               </div>
             </div>
           </section>
-
         </div>
       </section>
     </main>
