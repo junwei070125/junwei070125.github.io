@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Light the Void 2D 網頁遊戲" />
-    <title>Light the Void</title>
+    <title>Light the Void..</title>
     <link rel="icon" href="./image/game/icon/icon.png" />
     <link rel="stylesheet" href="./CSS/game.css" />
   </head>
@@ -338,18 +338,37 @@
               <div class="result-actions">
                 <button
                   class="image-button action-button"
-                  id="result-retry-button"
+                  id="result-continue-button"
                   type="button"
                 >
-                  <!-- 按鈕文字可修改：再玩一次 -->
-                  <span>再玩一次</span>
-                </button>
-                <button class="text-button" data-go-home type="button">
-                  <!-- 按鈕文字可修改：返回主畫面 -->
-                  <span>返回主畫面</span>
+                  <span>繼續</span>
                 </button>
               </div>
             </div>
+          </section>
+
+          <section
+            class="final-ending-screen"
+            id="final-ending-screen"
+            aria-label="結局畫面"
+            hidden
+          >
+            <img
+              class="final-ending-art"
+              src="./image/game/screen/ending2.png"
+              alt="結局插圖"
+            />
+            <div class="final-ending-copy">
+              <h1>結局一</h1>
+              <p>As it Always Was...</p>
+            </div>
+            <button
+              class="image-button action-button final-ending-home-button"
+              data-go-home
+              type="button"
+            >
+              <span>返回主畫面</span>
+            </button>
           </section>
         </div>
       </section>

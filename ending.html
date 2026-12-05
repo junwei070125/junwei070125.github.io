@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Light the Void 結局" />
+    <title>Light the Void....</title>
+    <link rel="icon" href="./image/game/icon/icon.png" />
+    <link rel="stylesheet" href="./CSS/game2.css" />
+  </head>
+  <body class="ending-page">
+    <main class="game-page">
+      <section class="game-frame" aria-label="結局">
+        <div class="game-shell">
+          <div class="hud">
+            <button
+              class="image-button menu-button"
+              id="ending-pause-button"
+              type="button"
+              aria-label="暫停"
+              title="暫停"
+            >
+              <img src="./image/game/icon/menu.png" alt="" />
+            </button>
+          </div>
+
+          <section
+            class="ending-boss-screen"
+            id="ending-boss-screen"
+            aria-label="第三階段 Boss 戰"
+            hidden
+          >
+            <div class="ending-boss-scene" id="ending-boss-scene">
+              <div class="ending-boss-status" aria-live="polite">
+                <p class="ending-boss-name">boss-集合體</p>
+                <div
+                  class="ending-boss-health"
+                  id="ending-boss-health"
+                  role="progressbar"
+                  aria-label="boss-大怪物"
+                  aria-valuemin="0"
+                  aria-valuemax="4"
+                  aria-valuenow="4"
+                >
+                  <span
+                    class="ending-boss-health__fill"
+                    id="ending-boss-health-fill"
+                  ></span>
+                </div>
+              </div>
+              <img
+                class="ending-boss"
+                id="ending-boss"
+                src="./image/game/item/boss.png"
+                alt="Boss"
+              />
+              <div
+                class="ending-target-layer"
+                id="ending-target-layer"
+                aria-hidden="true"
+                hidden
+              ></div>
+              <img
+                class="ending-starline"
+                id="ending-starline"
+                src="./image/game/light/starline.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <img
+                class="ending-hit-star"
+                id="ending-hit-star"
+                src="./image/game/light/star.png"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <div
+                class="ending-hit-ring"
+                id="ending-hit-ring"
+                aria-hidden="true"
+                hidden
+              ></div>
+              <p class="ending-boss-prompt" id="ending-boss-prompt">
+                判定線進入亮區時，點擊畫面攻擊
+              </p>
+              <div
+                class="damage-vignette ending-boss-damage-vignette"
+                id="ending-boss-damage-vignette"
+                aria-hidden="true"
+              >
+                <span></span>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="ending-boss-instructions"
+            id="ending-boss-instructions"
+            aria-labelledby="ending-boss-instructions-title"
+            hidden
+          >
+            <div class="ending-boss-instructions-card">
+              <p class="eyebrow">BOSS BATTLE</p>
+              <h1 id="ending-boss-instructions-title">擊敗 Boss</h1>
+              <p>
+                判定線會繞著畫面中央的 Boss
+                旋轉。目標數量會隨階段增加，位置也會改變；點擊時只要判定線對準任一目標，即可發動攻擊。
+              </p>
+              <p>
+                判定線的四個分支皆可命中目標。每次成功攻擊會削減 Boss
+                一格血量；失誤時 Boss
+                會反擊，但不會造成死亡，之後可重試該次攻擊。
+              </p>
+              <button
+                class="image-button action-button"
+                id="ending-boss-start-button"
+                type="button"
+              >
+                <span>開始遊戲</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="ending-interaction" id="ending-interaction">
+            <section
+              class="ending-dialogue-scene"
+              id="ending-dialogue-scene"
+              aria-label="結局對話"
+            >
+              <div
+                class="ending-portrait"
+                id="ending-portrait-a"
+                aria-hidden="true"
+              >
+                <img src="./image/game/tachie/tachieA-5.png" alt="" />
+              </div>
+              <div
+                class="ending-portrait"
+                id="ending-portrait-b"
+                aria-hidden="true"
+              >
+                <img src="./image/game/tachie/tachieB-7.png" alt="" />
+              </div>
+              <button
+                class="ending-dialogue-panel"
+                id="ending-dialogue-panel"
+                type="button"
+                aria-live="polite"
+                aria-label="對話，點擊繼續"
+              >
+                <span
+                  class="ending-dialogue-speaker"
+                  id="ending-speaker"
+                ></span>
+                <span id="ending-dialogue" class="ending-dialogue"></span>
+                <span
+                  class="ending-dialogue-continue"
+                  id="ending-continue"
+                  hidden
+                >
+                  繼續 <span aria-hidden="true">▼</span>
+                </span>
+              </button>
+            </section>
+          </section>
+
+          <div
+            class="ending-fade-overlay"
+            id="ending-fade-overlay"
+            aria-hidden="true"
+            hidden
+          ></div>
+          <section
+            class="final-ending-screen"
+            id="final-ending-screen"
+            aria-label="結局畫面"
+            hidden
+          >
+            <img
+              class="final-ending-art"
+              src="./image/game/screen/ending1.png"
+              alt="結局插圖"
+            />
+            <div class="final-ending-copy">
+              <h1>真結局</h1>
+              <p>Make Peace with the Past</p>
+            </div>
+            <button
+              class="image-button action-button final-ending-home-button"
+              data-go-home
+              type="button"
+            >
+              <span>返回主畫面</span>
+            </button>
+          </section>
+
+          <section class="overlay overlay--pause" id="pause-overlay" hidden>
+            <div class="dialog-card pause-card">
+              <img
+                class="menu-art"
+                src="./image/game/screen/menubg.gif"
+                alt=""
+              />
+              <p class="eyebrow">PAUSED</p>
+              <h2>暫停</h2>
+              <button
+                class="image-button action-button"
+                id="home-button"
+                type="button"
+              >
+                <span>返回主畫面</span>
+              </button>
+              <button
+                class="image-button action-button"
+                id="resume-button"
+                type="button"
+              >
+                <span>繼續</span>
+              </button>
+              <button
+                class="image-button action-button"
+                id="ending-retry-button"
+                type="button"
+              >
+                <span>重新開始</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script src="./JS/audio.js" defer></script>
+    <script src="./JS/ending.js" defer></script>
+  </body>
+</html>

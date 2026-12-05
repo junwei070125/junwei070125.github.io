@@ -3,6 +3,7 @@
 
   const INTRO_DIALOGUE = {
     speaker: "我",
+    defaultImage: "./image/intro/tachie/tachieA-1.png",
     typingSpeedMs: 45,
     finishButton: {
       // 序章對話結尾按鈕文字，可在此修改。
@@ -11,11 +12,11 @@
     lines: [
       {
         text: "以前加班到半夜，是為了別人的專案。現在站在這裡，倒也沒什麼不同",
-        image: "./image/game/tachie/tachieA-1.png",
+        image: "./image/game/tachie/tachieA-3.png",
       },
       {
         text: "面試時，那位人事部長一直在笑，從頭笑到尾，連講到「我沒什麼特別的優點」的時候也在笑。",
-        image: "./image/game/tachie/tachieA-2.png",
+        image: "./image/game/tachie/tachieA-4.png",
       },
       {
         text: "他提到深夜的學校「有一點不太乾淨」，但只要處理掉任何一個，月底就會多給一點錢。",
@@ -23,7 +24,7 @@
       },
       {
         text: "今天是我要去藝償學校的第一天，希望一切順利。",
-        image: "./image/game/tachie/tachieA-1.png",
+        image: "./image/game/tachie/tachieA-6.png",
       },
     ],
   };
@@ -57,8 +58,9 @@
   function renderLine() {
     const line = INTRO_DIALOGUE.lines[lineIndex];
     dialogue.textContent = "";
-    if (portraitImage.getAttribute("src") !== line.image) {
-      portraitImage.src = line.image;
+    const imageSource = line.image ?? INTRO_DIALOGUE.defaultImage;
+    if (portraitImage.getAttribute("src") !== imageSource) {
+      portraitImage.src = imageSource;
     }
     portrait.classList.remove("ending-portrait--speaking");
     void portrait.offsetWidth;

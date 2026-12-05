@@ -196,7 +196,7 @@
       {
         speaker: "player",
         text: "謝謝主任，但不太需要。",
-        images: { player: "./image/game/tachie/tachieA-3.png" },
+        images: { player: "./image/game/tachie/tachieA-5.png" },
       },
       {
         speaker: "director",
@@ -238,8 +238,14 @@
   };
   const DEATH_DIALOGUE = {
     portraits: {
-      ...ENDING_DIALOGUE.portraits,
-      director: ENDING_DIALOGUE.portraits.shadow,
+      player: {
+        name: "旅人",
+        image: "./image/game/tachie/tachieA-7.png",
+      },
+      shadow: {
+        name: "???",
+        image: "./image/game/tachie/tachieC.PNG",
+      },
     },
     lines: [
       {
@@ -250,12 +256,12 @@
       {
         speaker: "player",
         text: "......那剛剛的巡邏是夢? 好吧，哪有那麼高薪的工作，早該想到的。",
-        images: { player: "./image/game/tachie/tachieA-2.png" },
+        images: { player: "./image/game/tachie/tachieA-4.png" },
       },
       {
         speaker: "shadow",
         text: "你醒了。",
-        images: { director: "./image/game/tachie/tachieC.PNG" },
+        images: { shadow: "./image/game/tachie/tachieC.PNG" },
       },
       {
         speaker: "player",
@@ -265,72 +271,72 @@
       {
         speaker: "shadow",
         text: "幫你的人。 這裡是你的識海，簡單說，就是你腦袋裡面。",
-        images: { director: "./image/game/tachie/tachieC.PNG" },
+        images: { shadow: "./image/game/tachie/tachieC.PNG" },
       },
       {
         speaker: "player",
         text: "幫我? 我憑什麼信你?",
-        images: { player: "./image/game/tachie/tachieA-2.png" },
+        images: { player: "./image/game/tachie/tachieA-7.png" },
       },
       {
         speaker: "shadow",
         text: "不傻嘛，還有警惕心，但我不是來害你的，我只想請你做一件事:去找光。 這裡散落著幾個光源，把它們收集起來。",
-        images: { director: "./image/game/tachie/tachieC.PNG" },
+        images: { shadow: "./image/game/tachie/tachieC.PNG" },
       },
       {
         speaker: "player",
         text: "光? 我手上就有手電筒了，還要找什麼光?",
-        images: { player: "./image/game/tachie/tachieA-2.png" },
+        images: { player: "./image/game/tachie/tachieA-7.png" },
       },
       {
         speaker: "shadow",
         text: "那些光不一樣，它們身上有特殊的能量。 記住不要用手電筒照到它，你會看不見，也碰不到。 要把手電筒移開，它才會亮起來。",
-        images: { director: "./image/game/tachie/tachieC.PNG" },
+        images: { shadow: "./image/game/tachie/tachieC.PNG" },
       },
       {
         speaker: "player",
         text: "......那我收集完以後呢?",
-        images: { player: "./image/game/tachie/tachieA-2.png" },
+        images: { player: "./image/game/tachie/tachieA-7.png" },
       },
       {
         speaker: "shadow",
         text: "你會知道的。",
-        images: { director: "./image/game/tachie/tachieC.PNG" },
+        images: { shadow: "./image/game/tachie/tachieC.PNG" },
       },
       {
         speaker: "player",
         text: "又來，每次問到重點你就這樣講，我怎麼知道這不是圈套?",
-        images: { player: "./image/game/tachie/tachieA-2.png" },
+        images: { player: "./image/game/tachie/tachieA-4.png" },
       },
       {
         speaker: "shadow",
         text: "我不能講，現在還不能說，等你親眼看見，就會明白。",
-        images: { director: "./image/game/tachie/tachieC.PNG" },
+        images: { shadow: "./image/game/tachie/tachieC.PNG" },
       },
       {
         speaker: "player",
         text: "那我問最後一個。 你要我收集光，對你有什麼好處?",
-        images: { player: "./image/game/tachie/tachieA-2.png" },
+        images: { player: "./image/game/tachie/tachieA-7.png" },
       },
       {
         speaker: "shadow",
         text: "對我? 沒有好處。 這是為了你。",
-        images: { director: "./image/game/tachie/tachieC.PNG" },
+        images: { shadow: "./image/game/tachie/tachieC.PNG" },
       },
       {
         speaker: "player",
         text: "......為了我? 我們認識嗎?",
-        images: { player: "./image/game/tachie/tachieA-2.png" },
+        images: { player: "./image/game/tachie/tachieA-4.png" },
       },
       {
         speaker: "shadow",
         text: "往前走就知道了。",
-        images: { director: "./image/game/tachie/tachieC.PNG" },
+        images: { shadow: "./image/game/tachie/tachieC.PNG" },
       },
       {
         speaker: "player",
         text: "我明明不認識你，但你講話的感覺，莫名的想讓我相信你。 就是因為這樣，我才更要提防你。",
-        images: { player: "./image/game/tachie/tachieA-2.png" },
+        images: { player: "./image/game/tachie/tachieA-7.png" },
       },
     ],
   };
@@ -560,6 +566,10 @@
     failure: document.querySelector("#failure-overlay"),
     result: document.querySelector("#result-overlay"),
   };
+  const finalEndingScreen = document.querySelector("#final-ending-screen");
+  const resultContinueButton = document.querySelector(
+    "#result-continue-button",
+  );
   const pauseMenuArt = document.querySelector("#pause-overlay .menu-art");
   const pauseMenuCard = pauseMenuArt.closest(".pause-card");
   const pauseMenuArtSource = pauseMenuArt.getAttribute("src");
@@ -1442,6 +1452,7 @@
     endingDialogueScene.hidden = false;
     endingFinishButton.querySelector("span").textContent = "往前走";
     dialogueIndex = 0;
+    resetDialoguePortraits();
     renderEndingDialogue();
   }
 
@@ -1455,6 +1466,16 @@
     if (image.getAttribute("src") !== source) image.src = source;
   }
 
+  function resetDialoguePortraits() {
+    setDialoguePortraitImage(
+      endingPortraitAImage,
+      activeDialogue.portraits.player.image,
+    );
+    const rightPortrait =
+      activeDialogue.portraits.director ?? activeDialogue.portraits.shadow;
+    setDialoguePortraitImage(endingPortraitBImage, rightPortrait.image);
+  }
+
   function getEndingDialogueText(line) {
     return line.text
       .replace(/\{n\}/g, () => String(collectedItemCount))
@@ -1466,12 +1487,11 @@
     const speaker = activeDialogue.portraits[line.speaker];
     endingSpeaker.textContent = speaker.name;
     endingDialogue.textContent = "";
-    const playerPortraitSource =
-      line.images?.player ?? activeDialogue.portraits.player.image;
-    setDialoguePortraitImage(endingPortraitAImage, playerPortraitSource);
+    const speakerPortraitImage =
+      line.speaker === "player" ? endingPortraitAImage : endingPortraitBImage;
     setDialoguePortraitImage(
-      endingPortraitBImage,
-      line.images?.director ?? activeDialogue.portraits.director.image,
+      speakerPortraitImage,
+      line.images?.[line.speaker] ?? speaker.image,
     );
     const isPlayerSpeaking = line.speaker === "player";
     endingPortraitA.classList.toggle(
@@ -1539,6 +1559,7 @@
     characterButton.setAttribute("aria-expanded", "true");
     endingDialogueScene.hidden = false;
     dialogueIndex = 0;
+    resetDialoguePortraits();
     renderEndingDialogue();
     draw();
   }
@@ -1715,6 +1736,7 @@
     endingInteraction.hidden = true;
     endingDialogueScene.hidden = true;
     endingFinishButton.hidden = true;
+    finalEndingScreen.hidden = true;
     deathPurpleOverlay.classList.remove("death-purple-overlay--active");
     gameHud.classList.remove("hud--death-dialogue");
     endingInteraction.classList.remove("ending-interaction--death");
@@ -1755,7 +1777,15 @@
     state = "result";
     endingInteraction.hidden = true;
     endingDialogueScene.hidden = true;
+    finalEndingScreen.hidden = true;
     setOverlay("result");
+  }
+
+  function continueToFinalEnding() {
+    if (state !== "result") return;
+    state = "final";
+    setOverlay(null);
+    finalEndingScreen.hidden = false;
   }
 
   function collectAt(point) {
@@ -1935,9 +1965,7 @@
       window.location.href = CONFIG.homePath;
     });
   });
-  document
-    .querySelector("#result-retry-button")
-    .addEventListener("click", restartGame);
+  resultContinueButton.addEventListener("click", continueToFinalEnding);
   characterButton.addEventListener("click", beginEndingDialogue);
   endingDialoguePanel.addEventListener("click", advanceEndingDialogue);
   endingFinishButton.addEventListener("click", showResult);

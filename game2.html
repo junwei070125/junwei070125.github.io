@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Light the Void 第二階段" />
-    <title>Light the Void..</title>
+    <title>Light the Void...</title>
     <link rel="icon" href="./image/game/icon/icon.png" />
     <link rel="stylesheet" href="./CSS/game2.css" />
   </head>
@@ -164,55 +164,48 @@
           </section>
 
           <section
+            class="ending-dialogue-scene post-letter-dialogue-scene"
+            id="post-letter-dialogue-screen"
+            aria-label="回憶獨白"
+            hidden
+          >
+            <button
+              class="ending-dialogue-panel post-letter-dialogue-panel"
+              id="post-letter-dialogue-panel"
+              type="button"
+              aria-live="polite"
+              aria-label="獨白，點擊繼續"
+            >
+              <span class="ending-dialogue-speaker">我</span>
+              <span
+                class="ending-dialogue"
+                id="post-letter-dialogue"
+              ></span>
+              <span
+                class="ending-dialogue-continue"
+                id="post-letter-dialogue-continue"
+                hidden
+              >
+                繼續 <span aria-hidden="true">▼</span>
+              </span>
+            </button>
+            <button
+              class="image-button action-button post-letter-finish-button"
+              id="post-letter-finish-button"
+              type="button"
+              hidden
+            >
+              <span>繼續</span>
+            </button>
+          </section>
+
+          <section
             class="memory-screen"
             id="memory-screen"
             aria-label="回憶"
             hidden
           >
             <p id="memory-text" aria-live="polite"></p>
-          </section>
-
-          <section class="ending-interaction" id="ending-interaction" hidden>
-            <section
-              class="ending-dialogue-scene"
-              id="ending-dialogue-scene"
-              hidden
-            >
-              <div
-                class="ending-portrait"
-                id="ending-portrait-a"
-                aria-hidden="true"
-              >
-                <img src="./image/game/tachie/tachieA-1.png" alt="" />
-              </div>
-              <div
-                class="ending-portrait"
-                id="ending-portrait-b"
-                aria-hidden="true"
-              >
-                <img src="./image/game/tachie/tachieB-1.PNG" alt="" />
-              </div>
-              <button
-                class="ending-dialogue-panel"
-                id="ending-dialogue-panel"
-                type="button"
-                aria-live="polite"
-                aria-label="對話，點擊繼續"
-              >
-                <span
-                  class="ending-dialogue-speaker"
-                  id="ending-speaker"
-                ></span>
-                <span id="ending-dialogue" class="ending-dialogue"></span>
-                <span
-                  class="ending-dialogue-continue"
-                  id="ending-continue"
-                  hidden
-                >
-                  繼續 <span aria-hidden="true">▼</span>
-                </span>
-              </button>
-            </section>
           </section>
 
           <section class="overlay overlay--intro" id="intro-overlay">
@@ -303,36 +296,6 @@
             </div>
           </section>
 
-          <div
-            class="ending-fade-overlay"
-            id="ending-fade-overlay"
-            aria-hidden="true"
-            hidden
-          ></div>
-          <section
-            class="final-ending-screen"
-            id="final-ending-screen"
-            aria-label="結局畫面"
-            hidden
-          >
-            <img
-              class="final-ending-art"
-              src="./image/game/screen/ending1.png"
-              alt="結局插圖"
-            />
-            <div class="final-ending-copy">
-              <h1>真結局</h1>
-              <p>Make Peace with the Past</p>
-            </div>
-            <button
-              class="image-button action-button final-ending-home-button"
-              id="final-ending-home-button"
-              data-go-home
-              type="button"
-            >
-              <span>返回主畫面</span>
-            </button>
-          </section>
         </div>
       </section>
     </main>

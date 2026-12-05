@@ -106,182 +106,60 @@
     dialogue: {
       // 對話逐字顯示的間隔時間，單位為毫秒。
       typingSpeedMs: 45,
-      layout: {
-        portraitA: { left: "4%", bottom: "24%", width: "34%", height: "70%" },
-        portraitB: {
-          right: "4%",
-          bottom: "24%",
-          width: "34%",
-          height: "70%",
-        },
-        // 對話框相對遊戲畫面的 CSS 位置與寬度。
-        panel: { left: "7%", bottom: "4%", width: "86%" },
-      },
     },
   };
 
-  // 對話角色名稱與台詞。
-  const ENDING_DIALOGUE = {
-    speakers: {
-      player: { name: "玩家", image: "./image/game/tachie/tachieA-1.png" },
-      director: { name: "主任", image: "./image/game/tachie/tachieB-1.PNG" },
-    },
-    lines: [
-      {
-        speaker: "player",
-        text: "主任,醒醒。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "......頭好痛......",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "你終於醒了。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "{暱稱}?你怎麼會......",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "你讓我很失望。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "什麼?",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "從哪裡跌倒從哪裡站起的呀,你說的啊,你怎麼自己也沒辦到。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "你....?!",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "嗯...我想起來了。你並沒有錯,你已經做的很好了,亂攬責任可不是負責任的意思。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "可是你.....",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "是我自己衝進去的,那是我的選擇。再來一次,我應該也會那麼選擇,你不用替我的選擇承擔代價。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "可是如果我再多做一點......再多做好一點,你是不是就不會.....",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "我知道,我看到你寫的卡片了。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "......你看到了啊。寫得很難看吧。",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "很難看,字都糊了。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "糊了就糊了,糊了你不也還是把他看完了",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "嗯。看完了。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "等等,你的手......",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "剛剛受了點傷，力氣用光了。而且我本來,就不該在這裡留這麼久。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "你又要走了嗎...?",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "你還記得嗎?你說過,以後你走在我旁邊,我就不會摔了。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "......我說過這種話嗎。",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "你小時候說的,我可記得很清楚。所以這麼多年,你一直都在我旁邊。可是我自己跑太快,讓你追不上。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "你真的很讓人操心。",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "嗯,我知道。所以......",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "player",
-        text: "你要好好照顧自己。下班之後,記得回家睡覺。別再讓我失望了,好嗎?",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "......好。",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-      {
-        speaker: "player",
-        text: "謝謝你,大傻子。",
-        images: { player: "./image/game/tachie/tachieA-1.png" },
-      },
-      {
-        speaker: "director",
-        text: "你才傻....",
-        images: { director: "./image/game/tachie/tachieB-1.PNG" },
-      },
-    ],
-  };
   const PRE_ENDING_MESSAGE = "這次 換我去找你。";
   const PRE_ENDING_MESSAGE_DELAY_MS = 2000;
-  const ENDING_DIALOGUE_HOLD_MS = 2000;
-  const ENDING_FADE_DURATION_MS = 1600;
-  const travelerName =
-    new URLSearchParams(window.location.search).get("traveler")?.trim() ||
-    sessionStorage.getItem("travelerName")?.trim();
-  if (travelerName) ENDING_DIALOGUE.speakers.player.name = travelerName;
+  const POST_LETTER_MONOLOGUE = [
+    "這個笑得一臉屁孩的小鬼,是我。",
+    "我旁邊同樣一臉屁孩樣的,是你。",
+    "還記得我那時走路不看路,老是絆倒,膝蓋永遠有一塊傷疤。",
+    "你總是一邊笑我笨,一邊把我拉起來,還分我一半餅乾。",
+    "我還記得你說,在哪裡摔倒就要在哪裡勇敢站起來....跟我說別哭了,以後就走在你旁邊,這樣就不會再摔了。",
+    "那時我們才五歲。",
+
+    "制服皺巴巴的,搭著肩,笑得很難看。",
+    "校慶前我搬東西從樓梯摔下去,打了石膏。你氣得三天不理我,卻每天在校門口等我,幫我背書包。",
+    "我那時總嫌你囉嗦,但其實我一直都知道,你只是很擔心我。",
+
+    "我穿著警衛制服,你西裝筆挺站在旁邊,你別說還真挺人模人樣的。",
+    "你那時每次巡完夜,都會替我留一杯熱茶,但嘴上還是一副欠揍樣:「賞給你了,我們的大警衛。」",
+
+    "XXXX年XX月XX日",
+    "吵架了。嗯。",
+    "你說我魯莽,嘖...我那是...算了懶得跟你辯。",
+
+    "我知道你是為了我好,嗯",
+    "只是當時我也有我的考量,",
+    "好啦,是我混帳了,",
+    "你也知道的我一直都這麼混帳,",
+    "我是想跟你道歉的,",
+    "但...來不及了。",
+
+    "那天......",
+    "我聽見孩子在裡面哭。我什麼都沒想,腳就自己動了。",
+    "我記得的不多了,但我記得你在一片暴鳴聲中喊著我的名字,然後一邊怒吼著什麼我忘了,大概是不要做傻事之類的吧?",
+    "還有那緊緊竄住的手,",
+    "特別的緊,",
+    "恍惚間我好像看到了五歲時的那個混球緊緊牽住我的手,只不過那小混球逆著光,我看不清他的臉,",
+    "我也聽不見他的聲音了,他那時是在笑,還是在...哭?",
+
+    "沒事的....我有底的,我會控制好一切,我會把孩子帶出來,",
+    "我會.....",
+    "...",
+    "......",
+    ".........",
+    "我死了。",
+    "我找到孩子把他送了出去,可是我也被困在了裡面。",
+    "好吧,或許真如同你說的,我不是個超人,我只是個魯莽的傻子。",
+    "...",
+    "可是還有個比我還傻的傻子。",
+    "他也被「困在」了這裡,",
+    "困在了那天,困在了那年,",
+    "像個帶罪的囚徒,",
+    "日日夜夜無一不再勞役名為愧疚的罪名。",
+  ];
 
   // 物件固定背景世界座標；逐項設定 x、y（畫布像素）及使用的 light 圖片編號。
   const ITEM_POSITIONS = [
@@ -321,20 +199,21 @@
   const letterContinueButton = document.querySelector(
     "#letter-continue-button",
   );
+  const postLetterDialogueScreen = document.querySelector(
+    "#post-letter-dialogue-screen",
+  );
+  const postLetterDialoguePanel = document.querySelector(
+    "#post-letter-dialogue-panel",
+  );
+  const postLetterDialogue = document.querySelector("#post-letter-dialogue");
+  const postLetterDialogueContinue = document.querySelector(
+    "#post-letter-dialogue-continue",
+  );
+  const postLetterFinishButton = document.querySelector(
+    "#post-letter-finish-button",
+  );
   const memoryScreen = document.querySelector("#memory-screen");
   const memoryText = document.querySelector("#memory-text");
-  const endingInteraction = document.querySelector("#ending-interaction");
-  const endingDialogueScene = document.querySelector("#ending-dialogue-scene");
-  const endingDialoguePanel = document.querySelector("#ending-dialogue-panel");
-  const endingSpeaker = document.querySelector("#ending-speaker");
-  const endingDialogue = document.querySelector("#ending-dialogue");
-  const endingContinue = document.querySelector("#ending-continue");
-  const endingPortraitA = document.querySelector("#ending-portrait-a");
-  const endingPortraitB = document.querySelector("#ending-portrait-b");
-  const endingPortraitAImage = endingPortraitA.querySelector("img");
-  const endingPortraitBImage = endingPortraitB.querySelector("img");
-  const endingFadeOverlay = document.querySelector("#ending-fade-overlay");
-  const finalEndingScreen = document.querySelector("#final-ending-screen");
   const gameBgm = document.querySelector("#game-bgm");
   const pauseMenuArt = document.querySelector("#pause-overlay .menu-art");
   const pauseMenuCard = pauseMenuArt.closest(".pause-card");
@@ -397,14 +276,11 @@
   let state = "intro";
   let isSecondPictureDisplayed = false;
   let pausedFromState = "running";
-  let dialogueIndex = 0;
-  let dialogueTimerId = 0;
-  let endingOutroTimerId = 0;
-  let endingFadeTimerId = 0;
   let memoryTypingTimerId = 0;
   let memoryDelayTimerId = 0;
-  let isDialogueTyping = false;
-  let resumeDialogueTyping = null;
+  let postLetterTypingTimerId = 0;
+  let postLetterLineIndex = 0;
+  let isPostLetterTyping = false;
   let pauseMenuReplay = 0;
   let pauseReadyTimerId = 0;
   let letterScrollTimerId = 0;
@@ -850,23 +726,19 @@
     puzzleScreen.hidden = stage !== "puzzle";
     imageRevealScreen.hidden = stage !== "reveal";
     letterScreen.hidden = stage !== "letter";
+    postLetterDialogueScreen.hidden = stage !== "post-letter-dialogue";
     memoryScreen.hidden = stage !== "memory";
-    endingFadeOverlay.hidden = stage !== "ending-fade";
-    finalEndingScreen.hidden = stage !== "final";
-    endingInteraction.hidden = stage !== "dialogue";
-    endingDialogueScene.hidden = stage !== "dialogue";
     failureOverlay.hidden = stage !== "failure";
     introOverlay.hidden = stage !== "intro";
     pauseOverlay.hidden = stage !== "paused";
-    hud.hidden = ["intro", "failure", "memory", "final"].includes(stage);
+    hud.hidden = [
+      "intro",
+      "failure",
+      "post-letter-dialogue",
+      "memory",
+    ].includes(stage);
     const activeStage = stage === "paused" ? pausedFromState : stage;
-    scoreDisplay.hidden = [
-      "puzzle",
-      "reveal",
-      "letter",
-      "dialogue",
-      "final",
-    ].includes(activeStage);
+    scoreDisplay.hidden = ["puzzle", "reveal", "letter"].includes(activeStage);
   }
 
   function finishStageWithFailure() {
@@ -1058,19 +930,72 @@
     showOnlyStage("letter");
   }
 
-  function beginDialogue() {
-    state = "dialogue";
-    showOnlyStage("dialogue");
-    dialogueIndex = 0;
-    renderDialogueLine();
-  }
-
   function clearMemoryTimers() {
     window.clearTimeout(memoryTypingTimerId);
     window.clearTimeout(memoryDelayTimerId);
+    window.clearTimeout(postLetterTypingTimerId);
     memoryTypingTimerId = 0;
     memoryDelayTimerId = 0;
+    postLetterTypingTimerId = 0;
+    isPostLetterTyping = false;
     window.stopDialogueTypingSound();
+  }
+
+  function updatePostLetterDialogueControls() {
+    const hasNextLine = postLetterLineIndex < POST_LETTER_MONOLOGUE.length - 1;
+    postLetterDialogueContinue.hidden = isPostLetterTyping || !hasNextLine;
+    postLetterFinishButton.hidden = isPostLetterTyping || hasNextLine;
+  }
+
+  function renderPostLetterDialogueLine() {
+    const line = POST_LETTER_MONOLOGUE[postLetterLineIndex];
+    postLetterDialogue.textContent = "";
+    isPostLetterTyping = true;
+    updatePostLetterDialogueControls();
+
+    const characters = Array.from(line);
+    let characterIndex = 0;
+    const typeNextCharacter = () => {
+      if (characterIndex >= characters.length) {
+        postLetterTypingTimerId = 0;
+        isPostLetterTyping = false;
+        window.stopDialogueTypingSound();
+        updatePostLetterDialogueControls();
+        return;
+      }
+      postLetterDialogue.textContent += characters[characterIndex];
+      characterIndex += 1;
+      postLetterTypingTimerId = window.setTimeout(
+        typeNextCharacter,
+        CONFIG.dialogue.typingSpeedMs,
+      );
+    };
+    window.startDialogueTypingSound();
+    typeNextCharacter();
+  }
+
+  function advancePostLetterDialogue() {
+    if (state !== "post-letter-dialogue") return;
+    if (isPostLetterTyping) {
+      window.clearTimeout(postLetterTypingTimerId);
+      postLetterTypingTimerId = 0;
+      postLetterDialogue.textContent =
+        POST_LETTER_MONOLOGUE[postLetterLineIndex];
+      isPostLetterTyping = false;
+      window.stopDialogueTypingSound();
+      updatePostLetterDialogueControls();
+      return;
+    }
+    if (postLetterLineIndex >= POST_LETTER_MONOLOGUE.length - 1) return;
+    postLetterLineIndex += 1;
+    renderPostLetterDialogueLine();
+  }
+
+  function beginPostLetterDialogue() {
+    state = "post-letter-dialogue";
+    postLetterLineIndex = 0;
+    showOnlyStage("post-letter-dialogue");
+    renderPostLetterDialogueLine();
   }
 
   function beginPreEndingMessage() {
@@ -1086,7 +1011,13 @@
         window.stopDialogueTypingSound();
         memoryDelayTimerId = window.setTimeout(() => {
           memoryDelayTimerId = 0;
-          beginDialogue();
+          const traveler =
+            new URLSearchParams(window.location.search)
+              .get("traveler")
+              ?.trim() || sessionStorage.getItem("travelerName")?.trim();
+          const endingUrl = new URL("./ending.html", window.location.href);
+          if (traveler) endingUrl.searchParams.set("traveler", traveler);
+          window.location.assign(endingUrl);
         }, PRE_ENDING_MESSAGE_DELAY_MS);
         return;
       }
@@ -1101,160 +1032,11 @@
     typeNextCharacter();
   }
 
-  function getDialogueText(line) {
-    return line.text
-      .replace(/\{n\}/g, () => String(collectedItemCount))
-      .replace(/\{暱稱\}/g, () => ENDING_DIALOGUE.speakers.player.name);
-  }
-
-  function setDialoguePortraitImage(image, source) {
-    if (image.getAttribute("src") !== source) image.src = source;
-  }
-
-  function updateDialogueControls() {
-    const hasNextLine = dialogueIndex < ENDING_DIALOGUE.lines.length - 1;
-    endingContinue.hidden = isDialogueTyping || !hasNextLine;
-  }
-
-  function clearDialogueTimer() {
-    if (dialogueTimerId) window.clearTimeout(dialogueTimerId);
-    dialogueTimerId = 0;
-    window.stopDialogueTypingSound();
-  }
-
-  function clearEndingTimers() {
-    window.clearTimeout(endingOutroTimerId);
-    window.clearTimeout(endingFadeTimerId);
-    endingOutroTimerId = 0;
-    endingFadeTimerId = 0;
-    endingFadeOverlay.classList.remove("ending-fade-overlay--active");
-    endingFadeOverlay.hidden = true;
-  }
-
-  function scheduleEndingFade() {
-    if (dialogueIndex !== ENDING_DIALOGUE.lines.length - 1) return;
-    window.clearTimeout(endingOutroTimerId);
-    endingOutroTimerId = window.setTimeout(
-      beginEndingFade,
-      ENDING_DIALOGUE_HOLD_MS,
-    );
-  }
-
-  function beginEndingFade() {
-    endingOutroTimerId = 0;
-    if (state !== "dialogue") return;
-
-    state = "ending-fade";
-    endingFadeOverlay.hidden = false;
-    const fadeDuration = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches
-      ? 1
-      : ENDING_FADE_DURATION_MS;
-    window.requestAnimationFrame(() => {
-      if (state !== "ending-fade") return;
-      endingFadeOverlay.classList.add("ending-fade-overlay--active");
-      endingFadeTimerId = window.setTimeout(() => {
-        endingFadeTimerId = 0;
-        if (state !== "ending-fade") return;
-        state = "final";
-        showOnlyStage("final");
-      }, fadeDuration);
-    });
-  }
-
-  function renderDialogueLine() {
-    const line = ENDING_DIALOGUE.lines[dialogueIndex];
-    const speaker = ENDING_DIALOGUE.speakers[line.speaker];
-    endingSpeaker.textContent = speaker.name;
-    endingDialogue.textContent = "";
-    setDialoguePortraitImage(
-      endingPortraitAImage,
-      line.images?.player ?? ENDING_DIALOGUE.speakers.player.image,
-    );
-    setDialoguePortraitImage(
-      endingPortraitBImage,
-      line.images?.director ?? ENDING_DIALOGUE.speakers.director.image,
-    );
-    const isPlayerSpeaking = line.speaker === "player";
-    endingPortraitA.classList.toggle(
-      "ending-portrait--dimmed",
-      !isPlayerSpeaking,
-    );
-    endingPortraitB.classList.toggle(
-      "ending-portrait--dimmed",
-      isPlayerSpeaking,
-    );
-    const speakerPortrait = isPlayerSpeaking
-      ? endingPortraitA
-      : endingPortraitB;
-    endingPortraitA.classList.remove("ending-portrait--speaking");
-    endingPortraitB.classList.remove("ending-portrait--speaking");
-    void speakerPortrait.offsetWidth;
-    speakerPortrait.classList.add("ending-portrait--speaking");
-    isDialogueTyping = true;
-    updateDialogueControls();
-
-    const characters = Array.from(getDialogueText(line));
-    let index = 0;
-    const typeNextCharacter = () => {
-      if (state !== "dialogue") return;
-      if (index >= characters.length) {
-        dialogueTimerId = 0;
-        isDialogueTyping = false;
-        resumeDialogueTyping = null;
-        window.stopDialogueTypingSound();
-        updateDialogueControls();
-        scheduleEndingFade();
-        return;
-      }
-      endingDialogue.textContent += characters[index];
-      index += 1;
-      dialogueTimerId = window.setTimeout(
-        typeNextCharacter,
-        CONFIG.dialogue.typingSpeedMs,
-      );
-    };
-    resumeDialogueTyping = () => {
-      window.startDialogueTypingSound();
-      typeNextCharacter();
-    };
-    resumeDialogueTyping();
-  }
-
-  function advanceDialogue() {
-    if (state !== "dialogue") return;
-    if (isDialogueTyping) {
-      clearDialogueTimer();
-      endingDialogue.textContent = getDialogueText(
-        ENDING_DIALOGUE.lines[dialogueIndex],
-      );
-      isDialogueTyping = false;
-      updateDialogueControls();
-      scheduleEndingFade();
-      return;
-    }
-    if (dialogueIndex >= ENDING_DIALOGUE.lines.length - 1) return;
-    dialogueIndex += 1;
-    renderDialogueLine();
-  }
-
   function pauseGame() {
-    if (!["running", "puzzle", "reveal", "letter", "dialogue"].includes(state))
-      return;
+    if (!["running", "puzzle", "reveal", "letter"].includes(state)) return;
     pausedFromState = state;
     state = "paused";
     stopAnimationLoop();
-    if (pausedFromState === "dialogue") {
-      clearDialogueTimer();
-      if (
-        !isDialogueTyping &&
-        dialogueIndex === ENDING_DIALOGUE.lines.length - 1
-      ) {
-        window.clearTimeout(endingOutroTimerId);
-        endingOutroTimerId = 0;
-      }
-    }
     showOnlyStage("paused");
     pauseMenuCard.classList.remove("pause-card--ready");
     pauseMenuReplay += 1;
@@ -1275,21 +1057,12 @@
     if (state === "running") {
       previousFrameTime = 0;
       startAnimationLoop();
-    } else if (state === "dialogue" && isDialogueTyping) {
-      resumeDialogueTyping?.();
-    } else if (
-      state === "dialogue" &&
-      dialogueIndex === ENDING_DIALOGUE.lines.length - 1
-    ) {
-      scheduleEndingFade();
     }
   }
 
   function restartGame() {
     stopAnimationLoop();
-    clearDialogueTimer();
     clearMemoryTimers();
-    clearEndingTimers();
     state = "intro";
     pausedFromState = "running";
     scrollX = CONFIG.background.startPosition;
@@ -1299,9 +1072,6 @@
     collectedItemCount = 0;
     jumpOffset = 0;
     jumpVelocity = 0;
-    dialogueIndex = 0;
-    isDialogueTyping = false;
-    resumeDialogueTyping = null;
     for (const item of items) item.collected = false;
     for (const piece of puzzlePieces.values()) piece.element.remove();
     puzzlePieces.clear();
@@ -1312,15 +1082,6 @@
   function startJump() {
     if (state !== "running" || jumpOffset < 0) return;
     jumpVelocity = CONFIG.character.jumpVelocity;
-  }
-
-  function initializeDialogueLayout() {
-    const layout = CONFIG.dialogue.layout;
-    Object.assign(endingPortraitA.style, layout.portraitA);
-    Object.assign(endingPortraitB.style, layout.portraitB);
-    Object.assign(endingDialoguePanel.style, layout.panel);
-    endingPortraitAImage.src = ENDING_DIALOGUE.speakers.player.image;
-    endingPortraitBImage.src = ENDING_DIALOGUE.speakers.director.image;
   }
 
   function navigateWithButtonSound(path) {
@@ -1358,8 +1119,9 @@
     });
   });
   imageContinueButton.addEventListener("click", advanceImageReveal);
-  letterContinueButton.addEventListener("click", beginPreEndingMessage);
-  endingDialoguePanel.addEventListener("click", advanceDialogue);
+  letterContinueButton.addEventListener("click", beginPostLetterDialogue);
+  postLetterDialoguePanel.addEventListener("click", advancePostLetterDialogue);
+  postLetterFinishButton.addEventListener("click", beginPreEndingMessage);
   letterContent.addEventListener(
     "scroll",
     () => {
@@ -1374,7 +1136,7 @@
   );
   window.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    if (["running", "puzzle", "reveal", "letter", "dialogue"].includes(state)) {
+    if (["running", "puzzle", "reveal", "letter"].includes(state)) {
       pauseGame();
     } else if (state === "paused") {
       resumeGame();
@@ -1385,9 +1147,7 @@
   });
   window.addEventListener("pagehide", () => {
     stopAnimationLoop();
-    clearDialogueTimer();
     clearMemoryTimers();
-    clearEndingTimers();
     window.clearTimeout(pauseReadyTimerId);
     window.clearTimeout(letterScrollTimerId);
   });
@@ -1425,7 +1185,6 @@
   revealedImage.src = CONFIG.puzzle.firstImage;
 
   maxScroll = getMaxScroll();
-  initializeDialogueLayout();
   const gameResizeObserver = new ResizeObserver(resizeGame);
   gameResizeObserver.observe(shell);
   resizeGame();

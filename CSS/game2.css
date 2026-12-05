@@ -985,11 +985,7 @@ input:focus-visible {
   padding: clamp(1rem, 2.5vw, 2rem);
   transform: translateY(-50%);
   border-left: 3px solid rgb(255 255 255 / 90%);
-  background: linear-gradient(
-    90deg,
-    rgb(0 0 0 / 72%),
-    rgb(0 0 0 / 24%)
-  );
+  background: linear-gradient(90deg, rgb(0 0 0 / 72%), rgb(0 0 0 / 24%));
   color: #fff;
   text-shadow: 0 2px 6px rgb(0 0 0 / 90%);
 }
@@ -1499,6 +1495,25 @@ input:focus-visible {
   white-space: pre-wrap;
 }
 
+.post-letter-dialogue-scene {
+  z-index: 8;
+}
+
+.post-letter-dialogue-panel {
+  left: 7%;
+  bottom: 4%;
+  width: 86%;
+  min-height: 22%;
+}
+
+.post-letter-finish-button {
+  position: absolute;
+  right: 7%;
+  bottom: 29%;
+  width: clamp(7rem, 12vw, 10rem);
+  aspect-ratio: 309 / 175;
+}
+
 .ending-interaction {
   z-index: 7;
 }
@@ -1517,4 +1532,341 @@ input:focus-visible {
   .image-reveal-screen .action-button {
     width: min(13rem, 52vw);
   }
+}
+
+.ending-page .hud {
+  z-index: 35;
+}
+
+.ending-page .overlay--pause {
+  z-index: 40;
+}
+
+.ending-page .ending-boss-screen {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ending-boss-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #080612 url("../image/game/background/background-5.png") center /
+    cover no-repeat;
+}
+
+.ending-boss-damage-vignette {
+  z-index: 7;
+}
+
+.ending-boss-status {
+  position: absolute;
+  z-index: 6;
+  top: clamp(1rem, 3vh, 2rem);
+  left: clamp(1rem, 3vw, 2rem);
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  text-shadow: 0 2px 6px #080612;
+  pointer-events: none;
+}
+
+.ending-boss-name {
+  margin: 0;
+  color: #ffe99e;
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  font-weight: 600;
+}
+
+.ending-boss-health {
+  box-sizing: border-box;
+  width: clamp(12rem, 24vw, 22rem);
+  height: 1.2rem;
+  padding: 3px;
+  overflow: hidden;
+  border: 2px solid #e8d8ff;
+  border-radius: 999px;
+  background: rgb(8 5 19 / 88%);
+  box-shadow: 0 0 0.8rem rgb(214 188 255 / 45%);
+}
+
+.ending-boss-health__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a92548, #ff6376);
+  box-shadow: 0 0 0.65rem rgb(255 99 118 / 65%);
+  transition: width 250ms ease;
+}
+
+.ending-boss {
+  position: absolute;
+  z-index: 3;
+  top: var(--boss-center-y, 50%);
+  left: var(--boss-center-x, 50%);
+  display: block;
+  width: clamp(16rem, 50vw, 42rem);
+  height: auto;
+  object-fit: contain;
+  transform: translate(-50%, calc(-50% + var(--boss-attack-offset, 0px)));
+  pointer-events: none;
+}
+
+.ending-boss--defeating {
+  animation: ending-boss-defeat var(--boss-defeat-duration, 1200ms) ease-in both;
+}
+
+@keyframes ending-boss-defeat {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  12% {
+    translate: -12px 0;
+  }
+
+  24% {
+    translate: 12px 0;
+  }
+
+  36% {
+    translate: -10px 0;
+  }
+
+  48% {
+    translate: 10px 0;
+    opacity: 0.9;
+  }
+
+  60% {
+    translate: -7px 0;
+    opacity: 0.72;
+  }
+
+  72% {
+    translate: 7px 0;
+    opacity: 0.48;
+  }
+
+  84% {
+    translate: -4px 0;
+    opacity: 0.22;
+  }
+
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+
+.ending-starline,
+.ending-hit-star,
+.ending-hit-ring {
+  position: absolute;
+  top: var(--boss-center-y, 50%);
+  left: var(--boss-center-x, 50%);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.ending-target-layer {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ending-target {
+  position: absolute;
+  top: var(--target-y);
+  left: var(--target-x);
+  width: clamp(4.875rem, 18vmin, 12rem);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(var(--target-rotation, 0deg));
+}
+
+.ending-target-layer[data-stage="1"] .ending-target {
+  width: clamp(6rem, 24vmin, 16.5rem);
+}
+
+.ending-target-layer[data-stage="2"] .ending-target {
+  width: clamp(5.625rem, 21vmin, 13.5rem);
+}
+
+.ending-target-layer[data-stage="3"] .ending-target {
+  width: clamp(5.25rem, 19.5vmin, 12.75rem);
+}
+
+.ending-starline {
+  z-index: 4;
+  width: max(100vw, 100vh);
+  height: max(100vw, 100vh);
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg));
+  transform-origin: center;
+}
+
+.ending-hit-star {
+  z-index: 5;
+  width: max(150vw, 150vh);
+  height: max(150vw, 150vh);
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+
+.ending-hit-ring {
+  z-index: 4;
+  width: max(100vw, 100vh);
+  height: max(100vw, 100vh);
+  border: clamp(20px, 3.5vw, 50px) solid rgb(145 255 185 / 90%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 1.5rem rgb(87 255 144 / 75%),
+    inset 0 0 1.5rem rgb(87 255 144 / 45%);
+}
+
+.ending-hit-star--active {
+  animation: ending-hit-star-shrink 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ending-hit-ring--active {
+  animation: ending-hit-ring-shrink 380ms cubic-bezier(0.16, 1, 0.3, 1) 300ms
+    both;
+}
+
+@keyframes ending-hit-star-shrink {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--hit-angle, 0deg)) scale(2);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--hit-angle, 0deg)) scale(0.35);
+  }
+}
+
+@keyframes ending-hit-ring-shrink {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(2);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+}
+
+.ending-boss-instructions {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  overflow: auto;
+  place-items: center;
+  padding: 1.25rem;
+  background: linear-gradient(rgb(8 5 19 / 56%), rgb(8 5 19 / 72%));
+}
+
+.ending-boss-instructions-card {
+  display: grid;
+  width: min(92%, 46rem);
+  justify-items: center;
+  gap: clamp(0.8rem, 2vh, 1.2rem);
+  padding: clamp(1.2rem, 4vw, 2.8rem);
+  border: 1px solid rgb(214 188 255 / 72%);
+  background: rgb(15 12 30 / 94%);
+  box-shadow: 0 0 2rem rgb(114 78 193 / 36%);
+  text-align: center;
+}
+
+.ending-boss-instructions-card h1,
+.ending-boss-instructions-card p {
+  margin: 0;
+}
+
+.ending-boss-instructions-card h1 {
+  color: #ffe99e;
+  font-size: clamp(1.4rem, 4vw, 2.3rem);
+  font-weight: 400;
+}
+
+.ending-boss-instructions-card p:not(.eyebrow) {
+  max-width: 38rem;
+  line-height: 1.8;
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+}
+
+.ending-boss-instructions-card .action-button {
+  margin-top: 0.4rem;
+}
+
+.ending-boss-prompt {
+  position: absolute;
+  z-index: 6;
+  right: 1rem;
+  bottom: clamp(1rem, 3vh, 2rem);
+  left: 1rem;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(0.95rem, 1.7vw, 1.3rem);
+  text-align: center;
+  text-shadow:
+    0 2px 6px #080612,
+    0 0 1rem #080612;
+  pointer-events: none;
+}
+
+.ending-boss-scene--paused .ending-hit-star--active,
+.ending-boss-scene--paused .ending-hit-ring--active,
+.ending-boss-scene--paused .ending-boss--arriving,
+.ending-boss-scene--paused .ending-boss--defeating {
+  animation-play-state: paused;
+}
+
+@keyframes ending-boss-arrival {
+  0% {
+    transform: translate(-50%, calc(-50% - 110vh));
+  }
+
+  72% {
+    transform: translate(-50%, calc(-50% + 4vh));
+  }
+
+  84% {
+    transform: translate(-50%, calc(-50% - 1.5vh));
+  }
+
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+
+.ending-boss--arriving {
+  animation: ending-boss-arrival
+    var(--boss-arrival-duration, 1800ms) cubic-bezier(0.18, 0.7, 0.25, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ending-boss--arriving {
+    animation-duration: 1ms;
+  }
+}
+
+@media (max-width: 620px) {
+  .ending-boss-health {
+    width: clamp(10rem, 45vw, 16rem);
+  }
+
+  .ending-boss {
+    width: clamp(13rem, 60vw, 20rem);
+  }
+
 }
