@@ -161,6 +161,29 @@
     "日日夜夜無一不再勞役名為愧疚的罪名。",
   ];
 
+  // 新增圖片時新增一筆，指定圖片路徑、起訖台詞及淡入淡出毫秒數。
+  const POST_LETTER_MEMORY_IMAGES = [
+    {
+      src: "./image/game/CG/memory2.png",
+      alt: "小時候穿著制服的兩人合照",
+      startLine: "制服皺巴巴的,搭著肩,笑得很難看。",
+      endLine: "我那時總嫌你囉嗦,但其實我一直都知道,你只是很擔心我。",
+      fadeDurationMs: 650,
+    },
+  ].map((image) => {
+    const startIndex = POST_LETTER_MONOLOGUE.indexOf(image.startLine);
+    const endIndex = POST_LETTER_MONOLOGUE.indexOf(image.endLine);
+    if (startIndex < 0 || endIndex < startIndex) {
+      throw new RangeError(
+        `回憶圖片的起訖台詞無效：${image.startLine} -> ${image.endLine}`,
+      );
+    }
+    if (!Number.isFinite(image.fadeDurationMs) || image.fadeDurationMs < 0) {
+      throw new RangeError("回憶圖片的淡入淡出時間必須是非負毫秒數。");
+    }
+    return { ...image, startIndex, endIndex };
+  });
+
   // 物件固定背景世界座標；逐項設定 x、y（畫布像素）及使用的 light 圖片編號。
   const ITEM_POSITIONS = [
     { x: 1040, y: 264, imageNumber: 1 },
@@ -202,6 +225,10 @@
   const postLetterDialogueScreen = document.querySelector(
     "#post-letter-dialogue-screen",
   );
+  const postLetterMemoryImageElements = [
+    document.querySelector("#post-letter-memory-image-a"),
+    document.querySelector("#post-letter-memory-image-b"),
+  ];
   const postLetterDialoguePanel = document.querySelector(
     "#post-letter-dialogue-panel",
   );
@@ -281,6 +308,9 @@
   let postLetterTypingTimerId = 0;
   let postLetterLineIndex = 0;
   let isPostLetterTyping = false;
+  let postLetterMemoryImageIndex = -1;
+  let postLetterMemoryImageSlot = 0;
+  let postLetterMemoryImageTransitionToken = 0;
   let pauseMenuReplay = 0;
   let pauseReadyTimerId = 0;
   let letterScrollTimerId = 0;
@@ -947,7 +977,65 @@
     postLetterFinishButton.hidden = isPostLetterTyping || hasNextLine;
   }
 
+  function updatePostLetterMemoryImage(lineIndex) {
+    const nextImageIndex = POST_LETTER_MEMORY_IMAGES.findIndex(
+      (image) => lineIndex >= image.startIndex && lineIndex <= image.endIndex,
+    );
+    if (nextImageIndex === postLetterMemoryImageIndex) return;
+
+    const previousImage = POST_LETTER_MEMORY_IMAGES[postLetterMemoryImageIndex];
+    const nextImage = POST_LETTER_MEMORY_IMAGES[nextImageIndex];
+    const transitionToken = ++postLetterMemoryImageTransitionToken;
+    if (previousImage) {
+      const previousElement =
+        postLetterMemoryImageElements[postLetterMemoryImageSlot];
+      previousElement.style.setProperty(
+        "--post-letter-image-fade-duration",
+        `${previousImage.fadeDurationMs}ms`,
+      );
+      previousElement.style.opacity = "0";
+    }
+
+    postLetterMemoryImageIndex = nextImageIndex;
+    if (!nextImage) return;
+
+    const nextSlot = 1 - postLetterMemoryImageSlot;
+    const nextElement = postLetterMemoryImageElements[nextSlot];
+    nextElement.alt = nextImage.alt;
+    nextElement.style.setProperty(
+      "--post-letter-image-fade-duration",
+      `${nextImage.fadeDurationMs}ms`,
+    );
+    nextElement.style.opacity = "0";
+    nextElement.addEventListener(
+      "load",
+      () => {
+        requestAnimationFrame(() => {
+          if (transitionToken === postLetterMemoryImageTransitionToken) {
+            nextElement.style.opacity = "1";
+          }
+        });
+      },
+      { once: true },
+    );
+    nextElement.addEventListener(
+      "error",
+      () => reportMissingAsset(nextImage.src),
+      { once: true },
+    );
+    nextElement.src = nextImage.src;
+    if (nextElement.complete && nextElement.naturalWidth > 0) {
+      requestAnimationFrame(() => {
+        if (transitionToken === postLetterMemoryImageTransitionToken) {
+          nextElement.style.opacity = "1";
+        }
+      });
+    }
+    postLetterMemoryImageSlot = nextSlot;
+  }
+
   function renderPostLetterDialogueLine() {
+    updatePostLetterMemoryImage(postLetterLineIndex);
     const line = POST_LETTER_MONOLOGUE[postLetterLineIndex];
     postLetterDialogue.textContent = "";
     isPostLetterTyping = true;
