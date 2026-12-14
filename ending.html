@@ -32,7 +32,7 @@
           >
             <div class="ending-boss-scene" id="ending-boss-scene">
               <div class="ending-boss-status" aria-live="polite">
-                <p class="ending-boss-name">boss-集合體</p>
+                <p class="ending-boss-name">boss-異常集合體</p>
                 <div
                   class="ending-boss-health"
                   id="ending-boss-health"
@@ -54,6 +54,14 @@
                 src="./image/game/item/boss.gif"
                 alt="Boss"
               />
+              <img
+                class="ending-intro-character"
+                id="ending-intro-character"
+                src="./image/game/character/character-2.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
               <div
                 class="ending-target-layer"
                 id="ending-target-layer"
@@ -71,6 +79,14 @@
                 class="ending-hit-star"
                 id="ending-hit-star"
                 src="./image/game/light/star.png"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                class="ending-boss-defeat-star"
+                id="ending-boss-defeat-star"
+                src="./image/game/light/star2.png"
                 alt=""
                 aria-hidden="true"
                 hidden
@@ -95,23 +111,29 @@
           </section>
 
           <section
-            class="ending-boss-instructions"
+            class="overlay overlay--intro ending-boss-instructions"
             id="ending-boss-instructions"
             aria-labelledby="ending-boss-instructions-title"
             hidden
           >
-            <div class="ending-boss-instructions-card">
-              <p class="eyebrow">BOSS BATTLE</p>
-              <h1 id="ending-boss-instructions-title">擊敗 Boss</h1>
-              <p>
-                判定線會繞著畫面中央的 Boss
-                旋轉。目標數量會隨階段增加，位置也會改變；點擊時只要判定線對準任一目標，即可發動攻擊。
-              </p>
-              <p>
-                判定線的四個分支皆可命中目標。每次成功攻擊會削減 Boss
-                一格血量；失誤時 Boss
-                會反擊，但不會造成死亡，之後可重試該次攻擊。
-              </p>
+            <div class="dialog-card intro-card">
+              <img
+                class="instruction-art"
+                src="./image/game/screen/howtoplay2.gif"
+                alt="Boss 戰玩法介紹"
+              />
+              <div class="fallback-instructions">
+                <h1 class="eyebrow" id="ending-boss-instructions-title">
+                  HOW TO PLAY
+                </h1>
+                <p class="carefull">
+                  擊敗boss，快去找到<span class="carefull__health">主任</span>
+                </p>
+              </div>
+              <div class="instruction-hints">
+                <p class="instruction-hints__left">點擊畫面發動攻擊！</p>
+                <p class="instruction-hints__right">判定線對準眼睛！</p>
+              </div>
               <button
                 class="image-button action-button"
                 id="ending-boss-start-button"
@@ -179,8 +201,21 @@
           >
             <img
               class="final-ending-art"
+              id="final-ending-art"
               src="./image/game/screen/ending1.png"
               alt="結局插圖"
+            />
+            <img
+              class="final-ending-split final-ending-split--top"
+              src="./image/game/screen/ending1-1.png"
+              alt=""
+              aria-hidden="true"
+            />
+            <img
+              class="final-ending-split final-ending-split--bottom"
+              src="./image/game/screen/ending1-2.png"
+              alt=""
+              aria-hidden="true"
             />
             <div class="final-ending-copy">
               <h1>真結局</h1>

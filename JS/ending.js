@@ -4,12 +4,15 @@
   const DIALOGUE = {
     speakers: {
       player: { name: "玩家", image: "./image/game/tachie/tachieA-5.png" },
-      director: { name: "主任", image: "./image/game/tachie/tachieB-7.png" },
+      director: {
+        name: "人事部主任 雲冥",
+        image: "./image/game/tachie/tachieB-7.png",
+      },
     },
     lines: [
       {
         speaker: "player",
-        text: "主任,醒醒。",
+        text: "雲冥,醒醒。",
         images: { player: "./image/game/tachie/tachieA-6.png" },
       },
       {
@@ -160,17 +163,28 @@
     fadeDurationMs: 1600,
     // Boss 與判定線共用的中心座標，可按素材構圖調整。
     bossCenter: { x: "50%", y: "50%" },
-    bossArrivalDurationMs: 1800,
+    introBackgroundDurationMs: 5000,
+    bossArrivalDurationMs: 1200,
+    bossBounceDurationMs: 480,
+    bossIntroTransitionDelayMs: 1000,
+    bossIntroShakeDurationMs: 700,
+    bossIntroShakeLeadMs: 350,
     bossAttackDurationMs: 850,
+    bossHitSound: {
+      source: "./audio/boss.mp3",
+      startingGain: 1.5,
+      finalGain: 3.5,
+    },
     bossAttackFlash: {
       color: "rgb(212, 60, 144)",
-      opacity: 0.2,
-      gradientRange: "15%",
+      opacity: 0.4,
+      gradientRange: "35%",
       blinkCount: 2,
       blinkDurationMs: 600,
     },
-    playerHitDurationMs: 560,
+    playerHitDurationMs: 720,
     bossDefeatDurationMs: 1200,
+    bossDefeatStarDurationMs: 720,
     // angle 從右方順時針計算；radius 是場景短邊的比例，rotation 是圖示角度。
     bossPatterns: [
       {
@@ -188,7 +202,7 @@
           { angle: 0, radius: 0.52, rotation: 0 },
           { angle: 180, radius: 0.52, rotation: 180 },
         ],
-        successToleranceDegrees: 25,
+        successToleranceDegrees: 20,
       },
       {
         startAngle: 55,
@@ -200,7 +214,7 @@
           { angle: 90, radius: 0.46, rotation: 90 },
           { angle: 180, radius: 0.46, rotation: 180 },
         ],
-        successToleranceDegrees: 25,
+        successToleranceDegrees: 15,
       },
       {
         startAngle: 305,
@@ -213,7 +227,7 @@
           { angle: 180, radius: 0.4, rotation: 180 },
           { angle: 270, radius: 0.4, rotation: 270 },
         ],
-        successToleranceDegrees: 25,
+        successToleranceDegrees: 10,
       },
     ],
     layout: {
@@ -231,12 +245,23 @@
   const bossScreen = document.querySelector("#ending-boss-screen");
   const bossScene = document.querySelector("#ending-boss-scene");
   const bossImage = document.querySelector("#ending-boss");
+  let introCharacter = document.querySelector("#ending-intro-character");
   const targetLayer = document.querySelector("#ending-target-layer");
   const starline = document.querySelector("#ending-starline");
   const hitStar = document.querySelector("#ending-hit-star");
+  const bossDefeatStar = document.querySelector("#ending-boss-defeat-star");
   const hitRing = document.querySelector("#ending-hit-ring");
   const bossHealth = document.querySelector("#ending-boss-health");
   const bossHealthFill = document.querySelector("#ending-boss-health-fill");
+  const bossBgm = new Audio("./audio/bossBGM.mp3");
+  bossBgm.loop = true;
+  bossBgm.preload = "auto";
+  const memoryBgm = new Audio("./audio/memory.mp3");
+  memoryBgm.loop = true;
+  memoryBgm.preload = "auto";
+  const MEMORY_BGM_GAIN = 3;
+  const bossHitAudio = new Audio(CONFIG.bossHitSound.source);
+  bossHitAudio.preload = "auto";
   const bossAttackVignette = document.querySelector(
     "#ending-boss-damage-vignette",
   );
@@ -260,7 +285,12 @@
   const pauseCard = pauseOverlay.querySelector(".pause-card");
   const pauseMenuArt = pauseOverlay.querySelector(".menu-art");
   const hud = pauseButton.closest(".hud");
+  const finalEndingArt = document.querySelector("#final-ending-art");
   const BOSS_HEALTH = CONFIG.bossPatterns.length;
+  const bossDefeatStarDelayMs = Math.max(
+    CONFIG.bossDefeatDurationMs - CONFIG.bossDefeatStarDurationMs,
+    0,
+  );
   const bossAttackFlashEffect = CONFIG.bossAttackFlash;
   const bossAttackFlashCycleMs =
     bossAttackFlashEffect.blinkCount > 0
@@ -301,15 +331,39 @@
     "--boss-defeat-duration",
     `${CONFIG.bossDefeatDurationMs}ms`,
   );
+  bossDefeatStar.style.setProperty(
+    "--boss-defeat-star-duration",
+    `${CONFIG.bossDefeatStarDurationMs}ms`,
+  );
+  bossDefeatStar.style.setProperty(
+    "--boss-defeat-star-delay",
+    `${bossDefeatStarDelayMs}ms`,
+  );
   bossImage.style.setProperty(
     "--boss-arrival-duration",
     `${CONFIG.bossArrivalDurationMs}ms`,
   );
+  bossScene.style.setProperty(
+    "--boss-background-duration",
+    `${CONFIG.introBackgroundDurationMs}ms`,
+  );
+  bossImage.style.setProperty(
+    "--boss-bounce-duration",
+    `${CONFIG.bossBounceDurationMs}ms`,
+  );
+  bossScene.style.setProperty(
+    "--boss-intro-shake-duration",
+    `${CONFIG.bossIntroShakeDurationMs}ms`,
+  );
+  bossScene.style.setProperty(
+    "--boss-intro-shake-delay",
+    `${Math.max(CONFIG.bossArrivalDurationMs - CONFIG.bossIntroShakeLeadMs, 0)}ms`,
+  );
   portraitAImage.src = DIALOGUE.speakers.player.image;
   portraitBImage.src = DIALOGUE.speakers.director.image;
 
-  let state = "boss-arrival";
-  let pausedFromState = "boss-arrival";
+  let state = "background-pan";
+  let pausedFromState = "background-pan";
   let dialogueIndex = 0;
   let dialogueTimerId = 0;
   let endingOutroTimerId = 0;
@@ -317,21 +371,197 @@
   let endingFadeRemainingMs = CONFIG.fadeDurationMs;
   let endingFadeTimerStartedAt = 0;
   let pauseReadyTimerId = 0;
+  let bossIntroTransitionTimerId = 0;
+  let bossIntroTransitionRemainingMs = CONFIG.bossIntroTransitionDelayMs;
+  let bossIntroTransitionStartedAt = 0;
+  let bossFirstLanding = false;
+  let bossIntroBounceComplete = false;
+  let introBackgroundStopped = false;
+  let introCharacterFrozen = false;
   let pauseMenuReplay = 0;
   let isDialogueTyping = false;
   let resumeDialogueTyping = null;
   let bossFrameId = 0;
+  let bossHitAudioContext = null;
+  let bossHitAudioGain = null;
+  let memoryBgmContext = null;
   let bossAttackFlashTimerId = 0;
   let previousBossFrameTime = 0;
   let bossPatternIndex = 0;
   let bossAngle = 0;
+  let bossDirection = 1;
   let bossPhaseElapsedMs = 0;
   let activeBossPattern = null;
+  let bossAttackMode = "mouse";
+  let arduinoPort = null;
+  let arduinoReader = null;
+  let arduinoSerialBuffer = "";
+  let arduinoAttackArmed = true;
+
+  function updateBossModeUi() {
+    // Boss 操作由目前偵測到的裝置自動決定，不再顯示模式選擇控制項。
+  }
+
+  function setBossAttackMode(mode) {
+    if (!["mouse", "arduino"].includes(mode)) return;
+    bossAttackMode = mode;
+    arduinoAttackArmed = true;
+    updateBossModeUi();
+    if (bossAttackMode === "mouse") {
+      bossPrompt.textContent =
+        activeBossPattern && state === "battle"
+          ? "光芒對齊眼睛時，點擊畫面攻擊"
+          : "判定線進入亮區時，點擊畫面攻擊";
+    } else if (arduinoPort) {
+      bossPrompt.textContent = "用手電筒照亮光敏電阻以攻擊";
+    } else {
+      bossPrompt.textContent = "請先連接 Arduino 光敏電阻";
+    }
+  }
+
+  function processArduinoSerialLine(rawLine) {
+    const line = rawLine.trim().toUpperCase();
+    if (!line) return;
+
+    if (["ATTACK", "H", "1", "LIGHT_ON"].includes(line)) {
+      if (!arduinoAttackArmed) return;
+      arduinoAttackArmed = false;
+      updateBossModeUi();
+      if (bossAttackMode === "arduino") attackBoss();
+      return;
+    }
+
+    if (["READY", "L", "0", "LIGHT_OFF"].includes(line)) {
+      arduinoAttackArmed = true;
+      updateBossModeUi();
+    }
+  }
+
+  async function openArduinoPort(port) {
+    if (!port || arduinoPort === port) return;
+
+    try {
+      await port.open({ baudRate: 9600 });
+      arduinoPort = port;
+      arduinoSerialBuffer = "";
+      arduinoAttackArmed = true;
+      setBossAttackMode("arduino");
+
+      arduinoReader = arduinoPort.readable.getReader();
+      const decoder = new TextDecoder();
+      while (arduinoPort === port && arduinoReader) {
+        const { value, done } = await arduinoReader.read();
+        if (done) break;
+        arduinoSerialBuffer += decoder.decode(value, { stream: true });
+        const lines = arduinoSerialBuffer.split(/\r?\n/);
+        arduinoSerialBuffer = lines.pop() || "";
+        lines.forEach(processArduinoSerialLine);
+      }
+    } catch (error) {
+      console.error("[Light the Void] Arduino 自動連線失敗。", error);
+      setBossAttackMode("mouse");
+    } finally {
+      if (arduinoPort === port) {
+        if (arduinoReader) {
+          try {
+            arduinoReader.releaseLock();
+          } catch (error) {
+            console.error("[Light the Void] Arduino Reader 釋放失敗。", error);
+          }
+        }
+        arduinoReader = null;
+        arduinoPort = null;
+        arduinoAttackArmed = true;
+        setBossAttackMode("mouse");
+      }
+    }
+  }
+
+  async function detectAndConnectArduino() {
+    setBossAttackMode("mouse");
+    if (!("serial" in navigator) || typeof navigator.serial.getPorts !== "function") {
+      return;
+    }
+
+    try {
+      const ports = await navigator.serial.getPorts();
+      if (ports.length > 0) {
+        await openArduinoPort(ports[0]);
+      }
+    } catch (error) {
+      console.error("[Light the Void] Arduino 裝置偵測失敗。", error);
+      setBossAttackMode("mouse");
+    }
+  }
+
+  async function connectArduinoFromStartButton() {
+    if (!("serial" in navigator)) {
+      setBossAttackMode("mouse");
+      return;
+    }
+
+    if (arduinoPort) {
+      setBossAttackMode("arduino");
+      return;
+    }
+
+    try {
+      if (typeof navigator.serial.requestPort !== "function") {
+        setBossAttackMode("mouse");
+        return;
+      }
+
+      const port = await navigator.serial.requestPort();
+      openArduinoPort(port);
+    } catch (error) {
+      if (error?.name !== "NotFoundError") {
+        console.error("[Light the Void] 無法連接 Arduino。", error);
+      }
+      setBossAttackMode("mouse");
+    }
+  }
+
+  function playBossBgm() {
+    bossBgm.play().catch((error) => {
+      console.error("[Light the Void] Boss 背景音樂播放失敗。", error);
+    });
+  }
+
+  function playMemoryBgm() {
+    try {
+      if (!memoryBgmContext) {
+        const AudioContextConstructor =
+          window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) {
+          throw new Error("Web Audio API is not supported.");
+        }
+
+        const audioContext = new AudioContextConstructor();
+        const gain = audioContext.createGain();
+        const source = audioContext.createMediaElementSource(memoryBgm);
+        gain.gain.value = MEMORY_BGM_GAIN;
+        source.connect(gain);
+        gain.connect(audioContext.destination);
+        memoryBgmContext = audioContext;
+      }
+
+      memoryBgmContext.resume().catch((error) => {
+        console.error("[Light the Void] 回憶音樂增益啟用失敗。", error);
+      });
+    } catch (error) {
+      console.error("[Light the Void] 回憶音樂增益設定失敗。", error);
+    }
+
+    memoryBgm.play().catch((error) => {
+      console.error("[Light the Void] 回憶音樂播放失敗。", error);
+    });
+  }
 
   function renderState() {
     const activeState = state === "paused" ? pausedFromState : state;
     instructionsScreen.hidden = activeState !== "instructions";
     bossScreen.hidden = ![
+      "background-pan",
       "boss-arrival",
       "instructions",
       "battle",
@@ -339,6 +569,21 @@
       "boss-attack",
       "boss-defeat",
     ].includes(activeState);
+    bossScene.classList.toggle(
+      "ending-boss-scene--intro",
+      ["background-pan", "boss-arrival"].includes(activeState),
+    );
+    bossScene.classList.toggle(
+      "ending-boss-scene--travel",
+      activeState === "background-pan",
+    );
+    bossScene.classList.toggle(
+      "ending-boss-scene--shaking",
+      activeState === "boss-arrival",
+    );
+    introCharacter.hidden = !["background-pan", "boss-arrival"].includes(
+      activeState,
+    );
     bossPrompt.hidden = ![
       "battle",
       "hit",
@@ -347,9 +592,18 @@
     ].includes(activeState);
     dialogueScene.hidden = activeState !== "dialogue";
     fadeOverlay.hidden = activeState !== "ending-fade";
-    finalScreen.hidden = activeState !== "final";
+    finalScreen.hidden = !["final-animation", "final"].includes(activeState);
+    finalScreen.classList.toggle(
+      "final-ending-screen--animating",
+      activeState === "final-animation",
+    );
+    finalScreen.classList.toggle(
+      "final-ending-screen--paused",
+      state === "paused" && pausedFromState === "final-animation",
+    );
     pauseOverlay.hidden = state !== "paused";
     hud.hidden = ![
+      "background-pan",
       "instructions",
       "boss-arrival",
       "battle",
@@ -357,12 +611,18 @@
       "boss-attack",
       "boss-defeat",
       "dialogue",
+      "final-animation",
       "final",
     ].includes(activeState);
     starline.hidden = activeState !== "battle";
     targetLayer.hidden = activeState !== "battle";
     hitStar.hidden = !["hit", "boss-defeat"].includes(activeState);
+    bossDefeatStar.hidden = activeState !== "boss-defeat";
     hitRing.hidden = !["hit", "boss-defeat"].includes(activeState);
+    bossDefeatStar.classList.toggle(
+      "ending-boss-defeat-star--active",
+      activeState === "boss-defeat",
+    );
     bossImage.classList.toggle(
       "ending-boss--attacking",
       activeState === "boss-attack",
@@ -373,7 +633,11 @@
     );
     bossImage.classList.toggle(
       "ending-boss--arriving",
-      activeState === "boss-arrival",
+      activeState === "boss-arrival" && !bossFirstLanding,
+    );
+    bossImage.classList.toggle(
+      "ending-boss--bouncing",
+      activeState === "boss-arrival" && bossFirstLanding,
     );
     bossScene.classList.toggle("ending-boss-scene--paused", state === "paused");
     if (activeState === "boss-attack") {
@@ -384,6 +648,69 @@
     } else if (activeState !== "paused") {
       bossImage.style.setProperty("--boss-attack-offset", "0px");
     }
+  }
+
+  function freezeIntroCharacter() {
+    if (!introBackgroundStopped || introCharacterFrozen) return;
+    if (
+      introCharacter instanceof HTMLImageElement &&
+      (!introCharacter.complete || introCharacter.naturalWidth === 0)
+    ) {
+      introCharacter.addEventListener("load", freezeIntroCharacter, {
+        once: true,
+      });
+      return;
+    }
+    if (!(introCharacter instanceof HTMLImageElement)) return;
+
+    const frozenCharacter = document.createElement("canvas");
+    frozenCharacter.id = introCharacter.id;
+    frozenCharacter.className = introCharacter.className;
+    frozenCharacter.style.cssText = introCharacter.style.cssText;
+    frozenCharacter.width = introCharacter.naturalWidth;
+    frozenCharacter.height = introCharacter.naturalHeight;
+    frozenCharacter.setAttribute("aria-hidden", "true");
+    const context = frozenCharacter.getContext("2d");
+    if (!context) {
+      console.error("[Light the Void] 無法定格結尾進場角色動畫。");
+      return;
+    }
+    context.drawImage(
+      introCharacter,
+      0,
+      0,
+      frozenCharacter.width,
+      frozenCharacter.height,
+    );
+    introCharacter.replaceWith(frozenCharacter);
+    introCharacter = frozenCharacter;
+    introCharacterFrozen = true;
+  }
+
+  function clearBossIntroTransition() {
+    window.clearTimeout(bossIntroTransitionTimerId);
+    bossIntroTransitionTimerId = 0;
+    bossIntroTransitionRemainingMs = CONFIG.bossIntroTransitionDelayMs;
+    bossIntroTransitionStartedAt = 0;
+  }
+
+  function scheduleBossIntroTransition() {
+    if (
+      bossIntroTransitionTimerId ||
+      state !== "boss-arrival" ||
+      !bossIntroBounceComplete
+    ) {
+      return;
+    }
+    bossIntroTransitionStartedAt = performance.now();
+    bossIntroTransitionTimerId = window.setTimeout(() => {
+      bossIntroTransitionTimerId = 0;
+      bossIntroTransitionStartedAt = 0;
+      bossIntroTransitionRemainingMs = CONFIG.bossIntroTransitionDelayMs;
+      if (state !== "boss-arrival") return;
+      state = "instructions";
+      renderState();
+    }, bossIntroTransitionRemainingMs);
   }
 
   function getTargetAngle(target) {
@@ -455,9 +782,16 @@
     const pattern = CONFIG.bossPatterns[bossPatternIndex];
     activeBossPattern = pattern;
     bossAngle = normalizeAngle(pattern.startAngle);
+    bossDirection = pattern.direction;
     bossPhaseElapsedMs = 0;
     targetLayer.dataset.stage = String(bossPatternIndex + 1);
-    bossPrompt.textContent = "光芒對齊眼睛時，點擊畫面攻擊";
+    if (bossAttackMode === "arduino") {
+      bossPrompt.textContent = arduinoPort
+        ? "用手電筒照亮光敏電阻以攻擊"
+        : "請先連接 Arduino 光敏電阻";
+    } else {
+      bossPrompt.textContent = "光芒對齊眼睛時，點擊畫面攻擊";
+    }
     targetLayer.replaceChildren(
       ...pattern.targets.map(({ rotation }) => {
         const target = document.createElement("img");
@@ -493,6 +827,46 @@
     }, bossAttackFlashEffect.blinkDurationMs);
   }
 
+  function playBossHitSound() {
+    const stageProgress = bossPatternIndex / Math.max(BOSS_HEALTH - 1, 1);
+    const stageGain =
+      CONFIG.bossHitSound.startingGain +
+      (CONFIG.bossHitSound.finalGain - CONFIG.bossHitSound.startingGain) *
+        stageProgress;
+    try {
+      if (!bossHitAudioContext) {
+        const AudioContextConstructor =
+          window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) {
+          throw new Error("Web Audio API is not supported.");
+        }
+
+        const audioContext = new AudioContextConstructor();
+        bossHitAudioGain = audioContext.createGain();
+        const source = audioContext.createMediaElementSource(bossHitAudio);
+        bossHitAudioGain.gain.value = stageGain;
+        source.connect(bossHitAudioGain);
+        bossHitAudioGain.connect(audioContext.destination);
+        bossHitAudioContext = audioContext;
+      } else {
+        bossHitAudioGain.gain.setValueAtTime(
+          stageGain,
+          bossHitAudioContext.currentTime,
+        );
+      }
+      bossHitAudioContext.resume().catch((error) => {
+        console.error("[Light the Void] Boss 受擊音效增益啟用失敗。", error);
+      });
+    } catch (error) {
+      console.error("[Light the Void] Boss 受擊音效增益設定失敗。", error);
+    }
+
+    bossHitAudio.currentTime = 0;
+    bossHitAudio.play().catch((error) => {
+      console.error("[Light the Void] Boss 受擊音效播放失敗。", error);
+    });
+  }
+
   function startBossLoop() {
     if (bossFrameId) return;
     previousBossFrameTime = 0;
@@ -509,9 +883,7 @@
         const pattern = CONFIG.bossPatterns[bossPatternIndex];
         bossAngle = normalizeAngle(
           bossAngle +
-            pattern.direction *
-              pattern.speedDegreesPerSecond *
-              (deltaMs / 1000),
+            bossDirection * pattern.speedDegreesPerSecond * (deltaMs / 1000),
         );
         setBossAngle();
       } else {
@@ -524,7 +896,8 @@
           if (bossPhaseElapsedMs >= CONFIG.bossAttackDurationMs) {
             state = "battle";
             bossImage.style.setProperty("--boss-attack-offset", "0px");
-            setBossPattern();
+            bossAngle = normalizeAngle(activeBossPattern.startAngle);
+            setBossAngle();
             renderState();
           }
         } else if (
@@ -532,7 +905,7 @@
           bossPhaseElapsedMs >= CONFIG.playerHitDurationMs
         ) {
           state = "battle";
-          setBossPattern();
+          if (targetLayer.childElementCount === 0) setBossPattern();
           renderState();
         } else if (
           state === "boss-defeat" &&
@@ -561,6 +934,8 @@
     updateBossHealth();
     hitStar.classList.remove("ending-hit-star--active");
     hitRing.classList.remove("ending-hit-ring--active");
+    bossBgm.currentTime = 0;
+    playBossBgm();
     state = "battle";
     renderState();
     setBossPattern();
@@ -570,14 +945,14 @@
   function attackBoss() {
     if (state !== "battle") return;
     const pattern = CONFIG.bossPatterns[bossPatternIndex];
-    const hitTarget = Array.from(targetLayer.children).some((target) =>
+    const targetToRemove = Array.from(targetLayer.children).find((target) =>
       isInSuccessRange(
         bossAngle,
         getTargetAngle(target),
         pattern.successToleranceDegrees,
       ),
     );
-    if (!hitTarget) {
+    if (!targetToRemove) {
       state = "boss-attack";
       bossPhaseElapsedMs = 0;
       flashBossAttack();
@@ -586,13 +961,27 @@
       return;
     }
 
+    playBossHitSound();
+    targetToRemove.remove();
+    bossDirection *= -1;
+    const stageCleared = targetLayer.childElementCount === 0;
+    if (!stageCleared) {
+      bossPrompt.textContent = "命中！";
+      renderState();
+      return;
+    }
+
     bossPatternIndex += 1;
+    updateBossHealth();
     state = bossPatternIndex >= BOSS_HEALTH ? "boss-defeat" : "hit";
     bossPhaseElapsedMs = 0;
-    updateBossHealth();
-    bossPrompt.textContent =
-      bossPatternIndex === BOSS_HEALTH ? "Boss 即將被擊敗！" : "命中！";
+    if (state === "boss-defeat") {
+      bossPrompt.textContent = "Boss 即將被擊敗！";
+    } else {
+      bossPrompt.textContent = "階段完成！";
+    }
     hitStar.style.setProperty("--hit-angle", `${bossAngle}deg`);
+    bossDefeatStar.style.setProperty("--hit-angle", `${bossAngle}deg`);
     hitStar.classList.remove("ending-hit-star--active");
     hitRing.classList.remove("ending-hit-ring--active");
     void hitStar.offsetWidth;
@@ -603,6 +992,10 @@
 
   function beginDialogue() {
     stopBossLoop();
+    bossBgm.pause();
+    bossBgm.currentTime = 0;
+    memoryBgm.currentTime = 0;
+    playMemoryBgm();
     state = "dialogue";
     dialogueIndex = 0;
     renderState();
@@ -658,7 +1051,7 @@
       endingFadeTimerId = 0;
       endingFadeTimerStartedAt = 0;
       if (state !== "ending-fade") return;
-      state = "final";
+      state = "final-animation";
       renderState();
     }, endingFadeRemainingMs);
   }
@@ -743,6 +1136,7 @@
   function pauseGame() {
     if (
       ![
+        "background-pan",
         "boss-arrival",
         "instructions",
         "battle",
@@ -751,13 +1145,26 @@
         "boss-defeat",
         "dialogue",
         "ending-fade",
+        "final-animation",
         "final",
       ].includes(state)
     ) {
       return;
     }
     pausedFromState = state;
+    if (pausedFromState === "boss-arrival" && bossIntroTransitionTimerId) {
+      window.clearTimeout(bossIntroTransitionTimerId);
+      bossIntroTransitionTimerId = 0;
+      bossIntroTransitionRemainingMs = Math.max(
+        0,
+        bossIntroTransitionRemainingMs -
+          (performance.now() - bossIntroTransitionStartedAt),
+      );
+      bossIntroTransitionStartedAt = 0;
+    }
     stopBossLoop();
+    bossBgm.pause();
+    memoryBgm.pause();
     state = "paused";
     if (pausedFromState === "dialogue") {
       clearDialogueTimer();
@@ -792,6 +1199,17 @@
     state = pausedFromState;
     renderState();
     if (["battle", "hit", "boss-attack", "boss-defeat"].includes(state)) {
+      playBossBgm();
+    } else if (
+      ["dialogue", "ending-fade", "final-animation", "final"].includes(state)
+    ) {
+      playMemoryBgm();
+    }
+    if (state === "boss-arrival" && bossIntroBounceComplete) {
+      scheduleBossIntroTransition();
+    } else if (
+      ["battle", "hit", "boss-attack", "boss-defeat"].includes(state)
+    ) {
       startBossLoop();
     } else if (state === "dialogue" && isDialogueTyping) {
       resumeDialogueTyping?.();
@@ -808,6 +1226,11 @@
 
   function restartEndingStage() {
     stopBossLoop();
+    bossBgm.pause();
+    bossBgm.currentTime = 0;
+    memoryBgm.pause();
+    memoryBgm.currentTime = 0;
+    clearBossIntroTransition();
     clearDialogueTimer();
     clearEndingTimers();
     window.clearTimeout(pauseReadyTimerId);
@@ -819,10 +1242,18 @@
     bossPatternIndex = 0;
     bossAngle = 0;
     bossPhaseElapsedMs = 0;
+    bossFirstLanding = false;
+    bossIntroBounceComplete = false;
     isDialogueTyping = false;
     resumeDialogueTyping = null;
     bossImage.style.setProperty("--boss-attack-offset", "0px");
-    bossPrompt.textContent = "判定線進入亮區時，點擊畫面攻擊";
+    if (bossAttackMode === "arduino") {
+      bossPrompt.textContent = arduinoPort
+        ? "用手電筒照亮光敏電阻以攻擊"
+        : "請先連接 Arduino 光敏電阻";
+    } else {
+      bossPrompt.textContent = "判定線進入亮區時，點擊畫面攻擊";
+    }
     hitStar.classList.remove("ending-hit-star--active");
     hitRing.classList.remove("ending-hit-ring--active");
     updateBossHealth();
@@ -842,18 +1273,64 @@
   }
 
   dialoguePanel.addEventListener("click", advanceDialogue);
-  bossImage.addEventListener("animationend", (event) => {
+  bossScene.addEventListener("animationend", (event) => {
     if (
-      event.animationName !== "ending-boss-arrival" ||
-      state !== "boss-arrival"
+      event.animationName !== "ending-background-drift" ||
+      state !== "background-pan"
     ) {
       return;
     }
-    state = "instructions";
+    introBackgroundStopped = true;
+    freezeIntroCharacter();
+    state = "boss-arrival";
     renderState();
   });
-  startButton.addEventListener("click", startBossBattle);
-  bossScreen.addEventListener("click", attackBoss);
+  bossImage.addEventListener("animationend", (event) => {
+    if (state !== "boss-arrival") return;
+    if (event.animationName === "ending-boss-arrival" && !bossFirstLanding) {
+      bossFirstLanding = true;
+      freezeIntroCharacter();
+      renderState();
+    } else if (
+      event.animationName === "ending-boss-bounce" &&
+      bossFirstLanding
+    ) {
+      bossIntroBounceComplete = true;
+      scheduleBossIntroTransition();
+    }
+  });
+  startButton.addEventListener("click", async () => {
+    startButton.disabled = true;
+    await connectArduinoFromStartButton();
+    startButton.disabled = false;
+    startBossBattle();
+  });
+  if ("serial" in navigator) {
+    navigator.serial.addEventListener("connect", (event) => {
+      if (!arduinoPort) openArduinoPort(event.port);
+    });
+    navigator.serial.addEventListener("disconnect", (event) => {
+      if (arduinoPort !== event.port) return;
+      arduinoPort = null;
+      arduinoReader = null;
+      arduinoAttackArmed = true;
+      setBossAttackMode("mouse");
+    });
+  }
+  finalEndingArt.addEventListener("animationend", (event) => {
+    if (
+      event.animationName !== "final-ending-art-pop" ||
+      state !== "final-animation"
+    ) {
+      return;
+    }
+    state = "final";
+    renderState();
+  });
+  bossScreen.addEventListener("click", (event) => {
+    if (bossAttackMode === "arduino") return;
+    attackBoss();
+  });
   pauseButton.addEventListener("click", pauseGame);
   document
     .querySelector("#resume-button")
@@ -880,6 +1357,7 @@
   });
   window.addEventListener("pagehide", () => {
     stopBossLoop();
+    clearBossIntroTransition();
     clearDialogueTimer();
     clearEndingTimers();
     window.clearTimeout(pauseReadyTimerId);
@@ -893,4 +1371,6 @@
 
   renderState();
   updateBossHealth();
+  updateBossModeUi();
+  detectAndConnectArduino();
 })();

@@ -150,11 +150,11 @@
   const ENDING_DIALOGUE = {
     portraits: {
       player: {
-        name: "旅人",
+        name: "玩家",
         image: "./image/game/tachie/tachieA-1.png",
       },
       director: {
-        name: "主任",
+        name: "人事部主任",
         image: "./image/game/tachie/tachieB-1.png",
       },
       shadow: {
@@ -239,7 +239,7 @@
   const DEATH_DIALOGUE = {
     portraits: {
       player: {
-        name: "旅人",
+        name: "玩家",
         image: "./image/game/tachie/tachieA-7.png",
       },
       shadow: {
@@ -399,10 +399,16 @@
       },
     ],
   };
-  const travelerName = new URLSearchParams(window.location.search)
-    .get("traveler")
-    ?.trim();
-  if (travelerName) ENDING_DIALOGUE.portraits.player.name = travelerName;
+  const travelerName =
+    new URLSearchParams(window.location.search).get("traveler")?.trim() ||
+    sessionStorage.getItem("travelerName")?.trim();
+  if (travelerName) {
+    [ENDING_DIALOGUE, DEATH_DIALOGUE].forEach((dialogue) => {
+      if (dialogue.portraits.player.name === "玩家") {
+        dialogue.portraits.player.name = travelerName;
+      }
+    });
+  }
 
   // 60 個物件的固定背景世界座標（x、y 單位皆為畫布像素）。
   // imageNumber 是該物件使用的圖片編號；例如改成 12 就會載入 item-12.png。
@@ -567,6 +573,7 @@
     result: document.querySelector("#result-overlay"),
   };
   const finalEndingScreen = document.querySelector("#final-ending-screen");
+  const finalEndingArt = document.querySelector("#final-ending-art");
   const resultContinueButton = document.querySelector(
     "#result-continue-button",
   );
@@ -1737,6 +1744,10 @@
     endingDialogueScene.hidden = true;
     endingFinishButton.hidden = true;
     finalEndingScreen.hidden = true;
+    finalEndingScreen.classList.remove(
+      "final-ending-screen--animating",
+      "final-ending-screen--paused",
+    );
     deathPurpleOverlay.classList.remove("death-purple-overlay--active");
     gameHud.classList.remove("hud--death-dialogue");
     endingInteraction.classList.remove("ending-interaction--death");
@@ -1785,6 +1796,7 @@
     if (state !== "result") return;
     state = "final";
     setOverlay(null);
+    finalEndingScreen.classList.add("final-ending-screen--animating");
     finalEndingScreen.hidden = false;
   }
 
@@ -1966,6 +1978,15 @@
     });
   });
   resultContinueButton.addEventListener("click", continueToFinalEnding);
+  finalEndingArt.addEventListener("animationend", (event) => {
+    if (event.animationName !== "final-ending-art-pop" || state !== "final") {
+      return;
+    }
+    finalEndingScreen.classList.remove(
+      "final-ending-screen--animating",
+      "final-ending-screen--paused",
+    );
+  });
   characterButton.addEventListener("click", beginEndingDialogue);
   endingDialoguePanel.addEventListener("click", advanceEndingDialogue);
   endingFinishButton.addEventListener("click", showResult);

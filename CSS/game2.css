@@ -962,23 +962,138 @@ input:focus-visible {
 }
 
 .final-ending-screen {
+  --final-ending-split-duration: 2600ms;
+  --final-ending-art-pop-delay: 2400ms;
   position: absolute;
   z-index: 31;
   inset: 0;
+  isolation: isolate;
   overflow: hidden;
   background: #000;
 }
 
 .final-ending-art {
+  position: absolute;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+.final-ending-split {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  width: 100%;
+  height: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.final-ending-split--top {
+  top: 0;
+}
+
+.final-ending-split--bottom {
+  bottom: 0;
+}
+
+.final-ending-screen--animating .final-ending-split {
+  display: block;
+}
+
+.final-ending-screen--animating .final-ending-split--top {
+  animation: final-ending-split-top var(--final-ending-split-duration)
+    linear both;
+}
+
+.final-ending-screen--animating .final-ending-split--bottom {
+  animation: final-ending-split-bottom var(--final-ending-split-duration)
+    linear both;
+}
+
+.final-ending-screen--animating .final-ending-art {
+  opacity: 0;
+  transform: scale(0.82);
+  animation: final-ending-art-pop 800ms cubic-bezier(0.2, 0.8, 0.2, 1)
+    var(--final-ending-art-pop-delay) both;
+}
+
+.final-ending-screen--animating .final-ending-copy {
+  opacity: 0;
+  animation: final-ending-copy-fade 800ms ease
+    var(--final-ending-art-pop-delay) both;
+}
+
+.final-ending-screen--animating .final-ending-home-button {
+  visibility: hidden;
+}
+
+.final-ending-screen--paused .final-ending-copy,
+.final-ending-screen--paused .final-ending-split,
+.final-ending-screen--paused .final-ending-art {
+  animation-play-state: paused;
+}
+
+@keyframes final-ending-split-top {
+  0% {
+    transform: translateX(-100%);
+    animation-timing-function: cubic-bezier(0.15, 0.8, 0.3, 1);
+  }
+
+  50% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.85, 0.2);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes final-ending-split-bottom {
+  0% {
+    transform: translateX(100%);
+    animation-timing-function: cubic-bezier(0.15, 0.8, 0.3, 1);
+  }
+
+  50% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.85, 0.2);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes final-ending-art-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+
+  68% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes final-ending-copy-fade {
+  to {
+    opacity: 1;
+  }
+}
+
 .final-ending-copy {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: 50%;
   left: clamp(1.5rem, 5vw, 4.5rem);
   width: min(38vw, 30rem);
@@ -1006,7 +1121,7 @@ input:focus-visible {
 
 .final-ending-home-button {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   right: clamp(1rem, 3vw, 2.5rem);
   bottom: clamp(1rem, 3vh, 2rem);
   width: clamp(9rem, 16vw, 14rem);
@@ -1017,6 +1132,21 @@ input:focus-visible {
   .final-ending-copy {
     left: clamp(1rem, 5vw, 2rem);
     width: 82vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .final-ending-screen {
+    --final-ending-split-duration: 1ms;
+    --final-ending-art-pop-delay: 1ms;
+  }
+
+  .final-ending-screen--animating .final-ending-art {
+    animation-duration: 1ms;
+  }
+
+  .final-ending-screen--animating .final-ending-copy {
+    animation-duration: 1ms;
   }
 }
 
@@ -1405,31 +1535,54 @@ input:focus-visible {
   inset: 0;
   display: grid;
   place-items: center;
+  overflow: hidden;
   padding: 4vh 4vw;
-  background: rgb(8 5 19 / 72%);
+  background: #000;
+  isolation: isolate;
+}
+
+.letter-illustration-layer {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .letter-card {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   width: min(88vw, 56rem);
   height: min(80vh, 44rem);
   min-height: min(18rem, 70vh);
   padding: clamp(1rem, 3vw, 2.5rem);
-  border: 2px solid #111;
-  color: #171717;
-  background: #fff;
-  box-shadow: 0 0 2rem rgb(0 0 0 / 45%);
+  color: #fff;
+}
+
+.letter-illustration {
+  position: absolute;
+  width: var(--letter-x-width, 26.3%);
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateY(-50%);
+  filter: brightness(0.72);
+  will-change: transform, opacity;
 }
 
 .letter-content {
+  position: relative;
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
   line-height: 1.9;
   font-size: clamp(1rem, 1.35vw, 1.2rem);
+  isolation: isolate;
   scrollbar-color: transparent transparent;
   scrollbar-width: thin;
   transition: scrollbar-color 180ms ease;
@@ -1458,7 +1611,30 @@ input:focus-visible {
 }
 
 .letter-content p {
+  position: relative;
+  z-index: 1;
   margin: 0 0 1em;
+  text-shadow:
+    0 2px 6px rgb(0 0 0 / 100%),
+    0 1px 2px rgb(0 0 0 / 90%);
+}
+
+.letter-illustration-marker {
+  height: 0;
+}
+
+.letter-illustration-sequence {
+  padding: 18vh 0 8vh;
+}
+
+.letter-illustration-sequence .letter-illustration-marker {
+  height: 430px;
+}
+
+@media (min-width: 900px) {
+  .letter-card {
+    width: min(60vw, 56rem);
+  }
 }
 
 .letter-continue-button {
@@ -1466,11 +1642,16 @@ input:focus-visible {
   align-self: center;
   margin-top: 1rem;
   padding: 0.65em 2em;
-  border: 1px solid #171717;
+  border: 1px solid #fff;
   color: #fff;
   background: #252525;
   font: inherit;
   cursor: pointer;
+  visibility: hidden;
+}
+
+.letter-continue-button--visible {
+  visibility: visible;
 }
 
 .letter-continue-button:hover {
@@ -1497,7 +1678,7 @@ input:focus-visible {
 
 .post-letter-dialogue-scene {
   z-index: 8;
-  background: #160b2b;
+  background: #000;
   backdrop-filter: none;
 }
 
@@ -1578,6 +1759,100 @@ input:focus-visible {
   overflow: hidden;
   background: #080612 url("../image/game/background/background-5.png") center /
     cover no-repeat;
+}
+
+.ending-boss-scene--intro::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: url("../image/game/background/background-4.png") center / cover
+    no-repeat;
+  content: "";
+  animation: ending-background-drift var(--boss-background-duration, 5000ms)
+    linear both;
+}
+
+@keyframes ending-background-drift {
+  0% {
+    background-position: calc(50% + 300px) center;
+    animation-timing-function: linear;
+  }
+
+  40% {
+    background-position: calc(50% - 300px) center;
+    animation-timing-function: cubic-bezier(0.35, 0.7, 0.7, 1);
+  }
+
+  100% {
+    background-position: calc(50% - 750px) center;
+  }
+}
+
+.ending-intro-character {
+  position: absolute;
+  z-index: 2;
+  top: 47.9%;
+  left: 15%;
+  display: block;
+  width: 9%;
+  height: 20.8%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.ending-boss-scene--intro .ending-boss {
+  top: 58.3%;
+  left: 76%;
+  width: min(44vw, 38rem);
+}
+
+.ending-boss-scene--travel .ending-boss {
+  visibility: hidden;
+}
+
+.ending-boss-scene--intro .ending-boss-status {
+  visibility: hidden;
+}
+
+.ending-boss-scene--shaking {
+  animation: ending-boss-intro-shake
+    var(--boss-intro-shake-duration, 700ms) ease-out
+    var(--boss-intro-shake-delay, 1450ms) both;
+}
+
+@keyframes ending-boss-intro-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  12% {
+    transform: translate(-16px, -10px);
+  }
+
+  24% {
+    transform: translate(16px, 10px);
+  }
+
+  36% {
+    transform: translate(-14px, 8px);
+  }
+
+  48% {
+    transform: translate(14px, -8px);
+  }
+
+  60% {
+    transform: translate(-10px, -6px);
+  }
+
+  72% {
+    transform: translate(10px, 6px);
+  }
+
+  84% {
+    transform: translate(-6px, 4px);
+  }
 }
 
 .ending-boss-damage-vignette {
@@ -1688,6 +1963,7 @@ input:focus-visible {
 
 .ending-starline,
 .ending-hit-star,
+.ending-boss-defeat-star,
 .ending-hit-ring {
   position: absolute;
   top: var(--boss-center-y, 50%);
@@ -1698,7 +1974,7 @@ input:focus-visible {
 
 .ending-target-layer {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   inset: 0;
   pointer-events: none;
 }
@@ -1727,12 +2003,23 @@ input:focus-visible {
 }
 
 .ending-starline {
-  z-index: 4;
+  z-index: 5;
   width: max(100vw, 100vh);
   height: max(100vw, 100vh);
   object-fit: contain;
   transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg));
   transform-origin: center;
+  animation: ending-starline-pulse 1800ms ease-in-out infinite alternate;
+}
+
+@keyframes ending-starline-pulse {
+  from {
+    transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg)) scale(0.5);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg)) scale(1);
+  }
 }
 
 .ending-hit-star {
@@ -1755,7 +2042,22 @@ input:focus-visible {
 }
 
 .ending-hit-star--active {
-  animation: ending-hit-star-shrink 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: ending-hit-star-shrink 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ending-boss-defeat-star {
+  z-index: 8;
+  width: max(150vw, 150vh);
+  height: max(150vw, 150vh);
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+
+.ending-boss-defeat-star--active {
+  animation: ending-hit-star-shrink
+    var(--boss-defeat-star-duration, 720ms)
+    cubic-bezier(0.16, 1, 0.3, 1)
+    var(--boss-defeat-star-delay, 480ms) reverse both;
 }
 
 .ending-hit-ring--active {
@@ -1766,7 +2068,7 @@ input:focus-visible {
 @keyframes ending-hit-star-shrink {
   0% {
     opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--hit-angle, 0deg)) scale(2);
+    transform: translate(-50%, -50%) rotate(var(--hit-angle, 0deg)) scale(2.4);
   }
 
   100% {
@@ -1789,47 +2091,89 @@ input:focus-visible {
 
 .ending-boss-instructions {
   position: absolute;
-  z-index: 20;
+  z-index: 6;
   inset: 0;
-  display: grid;
   overflow: auto;
-  place-items: center;
-  padding: 1.25rem;
-  background: linear-gradient(rgb(8 5 19 / 56%), rgb(8 5 19 / 72%));
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
 }
 
-.ending-boss-instructions-card {
-  display: grid;
-  width: min(92%, 46rem);
-  justify-items: center;
-  gap: clamp(0.8rem, 2vh, 1.2rem);
-  padding: clamp(1.2rem, 4vw, 2.8rem);
-  border: 1px solid rgb(214 188 255 / 72%);
-  background: rgb(15 12 30 / 94%);
-  box-shadow: 0 0 2rem rgb(114 78 193 / 36%);
-  text-align: center;
+.ending-boss-instructions .intro-card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #080612;
+  box-shadow: none;
 }
 
-.ending-boss-instructions-card h1,
-.ending-boss-instructions-card p {
+.ending-boss-instructions .instruction-art {
+  display: block;
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+
+.ending-boss-instructions .instruction-hints {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ending-boss-instructions .instruction-hints p {
+  position: absolute;
+  width: 41%;
   margin: 0;
+  color: #f5f0ff;
+  font-size: clamp(0.75rem, 1.5vw, 1.1rem);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 6px #080612;
+  white-space: nowrap;
 }
 
-.ending-boss-instructions-card h1 {
-  color: #ffe99e;
-  font-size: clamp(1.4rem, 4vw, 2.3rem);
-  font-weight: 400;
+.ending-boss-instructions .instruction-hints__left {
+  top: 68%;
+  left: 10%;
 }
 
-.ending-boss-instructions-card p:not(.eyebrow) {
-  max-width: 38rem;
-  line-height: 1.8;
-  font-size: clamp(0.95rem, 2vw, 1.15rem);
+.ending-boss-instructions .instruction-hints__right {
+  top: 68%;
+  right: 10%;
 }
 
-.ending-boss-instructions-card .action-button {
-  margin-top: 0.4rem;
+.ending-boss-instructions .fallback-instructions {
+  position: absolute;
+  z-index: 1;
+  top: 5%;
+  left: 5%;
+  display: grid;
+  width: 90%;
+  justify-items: center;
+  gap: clamp(0.35rem, 1vh, 0.8rem);
+  color: #fff;
+  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+  text-align: center;
+  text-shadow: 0 2px 6px #080612;
 }
+
+.ending-boss-instructions .action-button {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 2%;
+  left: 0;
+  margin: 0 auto;
+}
+
 
 .ending-boss-prompt {
   position: absolute;
@@ -1848,8 +2192,11 @@ input:focus-visible {
 }
 
 .ending-boss-scene--paused .ending-hit-star--active,
+.ending-boss-scene--paused .ending-boss-defeat-star--active,
 .ending-boss-scene--paused .ending-hit-ring--active,
+.ending-boss-scene--paused .ending-starline,
 .ending-boss-scene--paused .ending-boss--arriving,
+.ending-boss-scene--paused .ending-boss--bouncing,
 .ending-boss-scene--paused .ending-boss--defeating {
   animation-play-state: paused;
 }
@@ -1857,14 +2204,6 @@ input:focus-visible {
 @keyframes ending-boss-arrival {
   0% {
     transform: translate(-50%, calc(-50% - 110vh));
-  }
-
-  72% {
-    transform: translate(-50%, calc(-50% + 4vh));
-  }
-
-  84% {
-    transform: translate(-50%, calc(-50% - 1.5vh));
   }
 
   100% {
@@ -1877,15 +2216,45 @@ input:focus-visible {
     cubic-bezier(0.18, 0.7, 0.25, 1) both;
 }
 
+.ending-boss--bouncing {
+  animation: ending-boss-bounce var(--boss-bounce-duration, 480ms)
+    cubic-bezier(0.25, 0.7, 0.35, 1) both;
+}
+
+@keyframes ending-boss-bounce {
+  0% {
+    transform: translate(-50%, -50%);
+  }
+
+  38% {
+    transform: translate(-50%, calc(-50% - 5vh));
+  }
+
+  68% {
+    transform: translate(-50%, calc(-50% + 1vh));
+  }
+
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ending-boss--arriving {
+  .ending-boss--arriving,
+  .ending-boss--bouncing,
+  .ending-boss-scene--intro::before,
+  .ending-boss-scene--shaking {
     animation-duration: 1ms;
   }
+}
+
+.ending-boss-scene--paused,
+.ending-boss-scene--paused::before {
+  animation-play-state: paused;
 }
 
 @media (max-width: 620px) {
   .ending-boss-health {
     width: clamp(10rem, 45vw, 16rem);
   }
-
 }

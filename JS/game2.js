@@ -111,6 +111,8 @@
 
   const PRE_ENDING_MESSAGE = "這次 換我去找你。";
   const PRE_ENDING_MESSAGE_DELAY_MS = 2000;
+  const MEMORY_AUDIO_FADE_IN_MS = 1800;
+  const MEMORY_AUDIO_FADE_OUT_MS = 1400;
   const POST_LETTER_MONOLOGUE = [
     "這個笑得一臉屁孩的小鬼,是我。",
     "我旁邊同樣一臉屁孩樣的,是你。",
@@ -164,10 +166,25 @@
   // 新增圖片時新增一筆，指定圖片路徑、起訖台詞及淡入淡出毫秒數。
   const POST_LETTER_MEMORY_IMAGES = [
     {
+      src: "./image/game/CG/memory1.png",
+      alt: "幼稚園的照片",
+      startLine: "這個笑得一臉屁孩的小鬼,是我。",
+      endLine: "那時我們才五歲。",
+      fadeDurationMs: 650,
+    },
+    {
       src: "./image/game/CG/memory2.png",
-      alt: "小時候穿著制服的兩人合照",
+      alt: "高中的照片",
       startLine: "制服皺巴巴的,搭著肩,笑得很難看。",
       endLine: "我那時總嫌你囉嗦,但其實我一直都知道,你只是很擔心我。",
+      fadeDurationMs: 650,
+    },
+    {
+      src: "./image/game/CG/memory3.png",
+      alt: "工作時期的照片",
+      startLine: "我穿著警衛制服,你西裝筆挺站在旁邊,你別說還真挺人模人樣的。",
+      endLine:
+        "你那時每次巡完夜,都會替我留一杯熱茶,但嘴上還是一副欠揍樣:「賞給你了,我們的大警衛。」",
       fadeDurationMs: 650,
     },
   ].map((image) => {
@@ -219,6 +236,42 @@
   const imageContinueText = imageContinueButton.querySelector("span");
   const letterScreen = document.querySelector("#letter-screen");
   const letterContent = document.querySelector("#letter-content");
+  const letterIllustrationLayer = document.querySelector(
+    "#letter-illustration-layer",
+  );
+  const letterIllustrations = Array.from(
+    letterIllustrationLayer.querySelectorAll(".letter-illustration"),
+    (image) => {
+      const marker = letterContent.querySelector(
+        `[data-letter-illustration-marker="${image.dataset.letterIllustration}"]`,
+      );
+      if (!marker) {
+        throw new RangeError(
+          `找不到信件插圖 ${image.dataset.letterIllustration} 的捲動位置標記。`,
+        );
+      }
+      const illustrationNumber = Number.parseInt(
+        image.dataset.letterIllustration,
+        10,
+      );
+      return {
+        image,
+        marker,
+        illustrationNumber: illustrationNumber + 1,
+        xPercent: Number.parseFloat(image.dataset.xPercent),
+        yPercent: Number.parseFloat(image.dataset.yPercent),
+        widthPercent: Number.parseFloat(image.dataset.widthPercent),
+        direction: image.dataset.enter === "right" ? 1 : -1,
+        group:
+          illustrationNumber <= 2
+            ? "123"
+            : illustrationNumber >= 4 && illustrationNumber <= 6
+              ? "567"
+              : `single-${illustrationNumber}`,
+        centerScrollTop: 0,
+      };
+    },
+  );
   const letterContinueButton = document.querySelector(
     "#letter-continue-button",
   );
@@ -242,11 +295,21 @@
   const memoryScreen = document.querySelector("#memory-screen");
   const memoryText = document.querySelector("#memory-text");
   const gameBgm = document.querySelector("#game-bgm");
+  const memoryAudio = new Audio("./audio/memory.mp3");
+  memoryAudio.loop = true;
+  memoryAudio.preload = "auto";
   const pauseMenuArt = document.querySelector("#pause-overlay .menu-art");
   const pauseMenuCard = pauseMenuArt.closest(".pause-card");
   const missingAssets = new Set();
   const itemImages = new Map();
   const EID_INTRO_DURATION_MS = 2040;
+  // Entry timing fallback only. Prefer data-entry-distance-px on each image.
+  // Unit: letterContent.scrollTop pixels.
+  const LETTER_ILLUSTRATION_ENTRY_DISTANCE_PX = 380;
+  // Initial distance from the resting position; lower it to start closer on-screen.
+  const LETTER_ILLUSTRATION_INITIAL_OFFSET_RATIO = 0.95;
+  const LETTER_ILLUSTRATION_OPACITY = 1;
+  const MEMORY_AUDIO_GAIN = 3;
 
   function finishEidIntro() {
     window.setTimeout(() => {
@@ -314,6 +377,12 @@
   let pauseMenuReplay = 0;
   let pauseReadyTimerId = 0;
   let letterScrollTimerId = 0;
+  let memoryAudioContext = null;
+  let memoryAudioStarted = false;
+  let memoryAudioPlaybackToken = 0;
+  let memoryAudioFadeFrameId = 0;
+  let memoryAudioFadeResolve = null;
+  let isNavigatingAway = false;
 
   function reportMissingAsset(source) {
     if (missingAssets.has(source)) return;
@@ -360,6 +429,10 @@
     }
     if (state === "running") draw();
     if (state === "puzzle" || state === "reveal") updatePuzzleScale();
+    if (state === "letter") {
+      updateLetterIllustrationAnchors();
+      updateLetterIllustrations();
+    }
   }
 
   function getItemImage(imageNumber) {
@@ -810,13 +883,46 @@
   function getPuzzleScale() {
     const layout = state === "reveal" ? imageRevealLayout : puzzleLayout;
     const bounds = layout.getBoundingClientRect();
-    const imageWidth =
-      puzzleTargetImage?.naturalWidth || CONFIG.puzzle.referenceSize.width;
+    const image = state === "reveal" ? revealedImage : puzzleTargetImage;
+    const imageWidth = image?.naturalWidth || CONFIG.puzzle.referenceSize.width;
     const imageHeight =
-      puzzleTargetImage?.naturalHeight || CONFIG.puzzle.referenceSize.height;
-    return Math.min(
+      image?.naturalHeight || CONFIG.puzzle.referenceSize.height;
+    const scale = Math.min(
       (bounds.width * CONFIG.puzzle.maxWidthRatio) / imageWidth,
       (bounds.height * CONFIG.puzzle.maxHeightRatio) / imageHeight,
+    );
+    if (state !== "reveal") return scale;
+
+    const screenBounds = imageRevealScreen.getBoundingClientRect();
+    const buttonHeight = imageContinueButton.getBoundingClientRect().height;
+    const gap = CONFIG.puzzle.imageContinueButtonGap;
+    const imageCenterX =
+      bounds.left +
+      (CONFIG.puzzle.targetCenter.x / CONFIG.puzzle.layoutSize.width) *
+        bounds.width;
+    const imageCenterY =
+      bounds.top +
+      (CONFIG.puzzle.targetCenter.y / CONFIG.puzzle.layoutSize.height) *
+        bounds.height;
+    const availableHalfWidth = Math.max(
+      0,
+      Math.min(
+        imageCenterX - screenBounds.left - gap,
+        screenBounds.right - imageCenterX - gap,
+      ),
+    );
+    const availableHalfHeight = Math.max(
+      0,
+      Math.min(
+        imageCenterY - screenBounds.top - gap,
+        screenBounds.bottom - imageCenterY - buttonHeight - gap * 2,
+      ),
+    );
+
+    return Math.min(
+      scale,
+      (availableHalfWidth * 2) / imageWidth,
+      (availableHalfHeight * 2) / imageHeight,
     );
   }
 
@@ -944,20 +1050,252 @@
     for (const piece of puzzlePieces.values()) piece.element.hidden = true;
   }
 
+  function fadeMemoryAudioTo(targetVolume, durationMs) {
+    window.cancelAnimationFrame(memoryAudioFadeFrameId);
+    memoryAudioFadeFrameId = 0;
+    const resolvePreviousFade = memoryAudioFadeResolve;
+    memoryAudioFadeResolve = null;
+    resolvePreviousFade?.();
+
+    if (durationMs <= 0) {
+      memoryAudio.volume = targetVolume;
+      return Promise.resolve();
+    }
+
+    const startVolume = memoryAudio.volume;
+    const startTime = performance.now();
+    return new Promise((resolve) => {
+      memoryAudioFadeResolve = resolve;
+      const updateVolume = (timestamp) => {
+        const progress = Math.min((timestamp - startTime) / durationMs, 1);
+        memoryAudio.volume =
+          startVolume + (targetVolume - startVolume) * progress;
+        if (progress >= 1) {
+          memoryAudioFadeFrameId = 0;
+          memoryAudioFadeResolve = null;
+          resolve();
+          return;
+        }
+        memoryAudioFadeFrameId = window.requestAnimationFrame(updateVolume);
+      };
+      memoryAudioFadeFrameId = window.requestAnimationFrame(updateVolume);
+    });
+  }
+
+  function configureMemoryAudioAmplification() {
+    try {
+      if (!memoryAudioContext) {
+        const AudioContextConstructor =
+          window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) {
+          throw new Error("Web Audio API is not supported.");
+        }
+
+        const audioContext = new AudioContextConstructor();
+        const gain = audioContext.createGain();
+        const source = audioContext.createMediaElementSource(memoryAudio);
+        gain.gain.value = MEMORY_AUDIO_GAIN;
+        source.connect(gain);
+        gain.connect(audioContext.destination);
+        memoryAudioContext = audioContext;
+      }
+
+      memoryAudioContext.resume().catch((error) => {
+        console.error("[Light the Void] 回憶音樂增益啟用失敗。", error);
+      });
+    } catch (error) {
+      console.error("[Light the Void] 回憶音樂增益設定失敗。", error);
+    }
+  }
+
+  function startMemoryAudio() {
+    if (memoryAudioStarted) return;
+    memoryAudioStarted = true;
+    const playbackToken = ++memoryAudioPlaybackToken;
+    memoryAudio.currentTime = 0;
+    memoryAudio.volume = 0;
+    configureMemoryAudioAmplification();
+    memoryAudio
+      .play()
+      .then(() => {
+        if (!memoryAudioStarted || playbackToken !== memoryAudioPlaybackToken) {
+          return;
+        }
+        return fadeMemoryAudioTo(1, MEMORY_AUDIO_FADE_IN_MS);
+      })
+      .catch((error) => {
+        if (playbackToken !== memoryAudioPlaybackToken) return;
+        memoryAudioStarted = false;
+        console.error("[Light the Void] 回憶音樂播放失敗。", error);
+      });
+  }
+
+  async function stopMemoryAudioWithFade() {
+    if (!memoryAudioStarted) return;
+    if (memoryAudio.paused) {
+      memoryAudioPlaybackToken += 1;
+      memoryAudio.pause();
+      memoryAudio.currentTime = 0;
+      memoryAudioStarted = false;
+      return;
+    }
+    await fadeMemoryAudioTo(0, MEMORY_AUDIO_FADE_OUT_MS);
+    memoryAudio.pause();
+    memoryAudio.currentTime = 0;
+    memoryAudioStarted = false;
+    memoryAudioPlaybackToken += 1;
+  }
+
+  function stopMemoryAudioImmediately() {
+    window.cancelAnimationFrame(memoryAudioFadeFrameId);
+    memoryAudioFadeFrameId = 0;
+    memoryAudioFadeResolve = null;
+    memoryAudioPlaybackToken += 1;
+    memoryAudio.pause();
+    memoryAudio.currentTime = 0;
+    memoryAudioStarted = false;
+  }
+
+  function navigateAfterMemoryAudioFade(destination) {
+    if (isNavigatingAway) return;
+    isNavigatingAway = true;
+    stopMemoryAudioWithFade().then(() => {
+      window.location.assign(destination);
+    });
+  }
+
   function advanceImageReveal() {
     if (state !== "reveal") return;
     if (!isSecondPictureDisplayed) {
       isSecondPictureDisplayed = true;
       revealedImage.src = CONFIG.puzzle.completeImage;
       revealedImage.alt = "拼圖完成後顯示的第二張圖片";
-      imageContinueText.textContent = "什麼...意思...?";
+      imageContinueText.textContent = "閱讀信件";
       positionImageContinueButton();
       return;
     }
     gameBgm.pause();
+    startMemoryAudio();
     state = "letter";
     letterContent.scrollTop = 0;
+    letterContinueButton.classList.remove("letter-continue-button--visible");
+    letterContinueButton.setAttribute("aria-hidden", "true");
     showOnlyStage("letter");
+    updateLetterIllustrationAnchors();
+    updateLetterIllustrations();
+    updateLetterContinueButtonVisibility();
+  }
+
+  function updateLetterIllustrationAnchors() {
+    const screenBounds = letterScreen.getBoundingClientRect();
+    const contentBounds = letterContent.getBoundingClientRect();
+    const maxLetterScroll = Math.max(
+      0,
+      letterContent.scrollHeight - letterContent.clientHeight,
+    );
+    letterIllustrations.forEach((illustration) => {
+      const markerGapPx =
+        Number.parseFloat(
+          illustration.marker.dataset.markerGapPx,
+        ) || 0;
+      if (markerGapPx > 0) {
+        illustration.marker.style.height = `${markerGapPx}px`;
+      }
+    });
+    const minCenterScroll = Math.min(
+      LETTER_ILLUSTRATION_ENTRY_DISTANCE_PX,
+      maxLetterScroll,
+    );
+
+    letterIllustrations.forEach((illustration) => {
+      const centerY = screenBounds.height * 0.6;
+      const markerContentTop =
+        illustration.marker.getBoundingClientRect().top -
+        contentBounds.top +
+        letterContent.scrollTop;
+      const anchorOffsetPx =
+        Number.parseFloat(
+          illustration.marker.dataset.anchorOffsetPx,
+        ) || 0;
+      const markerScreenTop =
+        contentBounds.top - screenBounds.top +
+        markerContentTop +
+        anchorOffsetPx;
+      illustration.centerScrollTop = Math.min(
+        maxLetterScroll,
+        Math.max(minCenterScroll, markerScreenTop - centerY),
+      );
+    });
+
+  }
+
+  function updateLetterIllustrations() {
+    if (state !== "letter") return;
+
+    const scrollTop = letterContent.scrollTop;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    letterIllustrations.forEach((illustration) => {
+      const {
+        image,
+        centerScrollTop,
+        direction,
+        xPercent,
+        yPercent,
+        widthPercent,
+        illustrationNumber,
+      } = illustration;
+      const configuredEntryDistance =
+        Number.parseFloat(image.dataset.entryDistancePx) ||
+        LETTER_ILLUSTRATION_ENTRY_DISTANCE_PX;
+      const entryDistance = Math.min(
+        configuredEntryDistance,
+        Math.max(0, letterContent.scrollHeight - letterContent.clientHeight),
+      );
+      const imageWidth = image.getBoundingClientRect().width;
+      const entryStart = Math.max(0, centerScrollTop - entryDistance);
+      const progressWithinEntry =
+        (scrollTop - entryStart) / Math.max(centerScrollTop - entryStart, 1);
+      const entryProgress = Math.min(1, Math.max(0, progressWithinEntry));
+      const offscreenOffset =
+        imageWidth * LETTER_ILLUSTRATION_INITIAL_OFFSET_RATIO;
+      const xOffset = reducedMotion
+        ? 0
+        : direction * offscreenOffset * (1 - entryProgress);
+      const screenHeight = letterScreen.clientHeight;
+      const targetAtEntryOffsetPx = (60 - yPercent) * (screenHeight / 100);
+      const yOffset = reducedMotion
+        ? 0
+        : targetAtEntryOffsetPx - Math.max(0, scrollTop - centerScrollTop);
+
+      image.style.setProperty("--letter-x-width", `${widthPercent}%`);
+      image.style.width = `${widthPercent}%`;
+      image.style.left = `${xPercent}%`;
+      image.style.top = `${yPercent}%`;
+      image.style.transform = `translate3d(${xOffset}px, ${yOffset}px, 0) translateY(-50%)`;
+      const imageOpacity = LETTER_ILLUSTRATION_OPACITY * entryProgress;
+      image.style.opacity = String(imageOpacity);
+    });
+  }
+
+  function updateLetterContinueButtonVisibility() {
+    if (
+      state !== "letter" ||
+      letterContinueButton.classList.contains("letter-continue-button--visible")
+    ) {
+      return;
+    }
+
+    const remainingScroll =
+      letterContent.scrollHeight -
+      letterContent.clientHeight -
+      letterContent.scrollTop;
+    if (remainingScroll <= 1) {
+      letterContinueButton.classList.add("letter-continue-button--visible");
+      letterContinueButton.setAttribute("aria-hidden", "false");
+    }
   }
 
   function clearMemoryTimers() {
@@ -1105,7 +1443,7 @@
               ?.trim() || sessionStorage.getItem("travelerName")?.trim();
           const endingUrl = new URL("./ending.html", window.location.href);
           if (traveler) endingUrl.searchParams.set("traveler", traveler);
-          window.location.assign(endingUrl);
+          navigateAfterMemoryAudioFade(endingUrl.href);
         }, PRE_ENDING_MESSAGE_DELAY_MS);
         return;
       }
@@ -1174,7 +1512,7 @@
 
   function navigateWithButtonSound(path) {
     window.playButtonSoundUntilHalf().then(() => {
-      window.location.href = path;
+      navigateAfterMemoryAudioFade(path);
     });
   }
 
@@ -1203,7 +1541,7 @@
     .addEventListener("click", restartGame);
   document.querySelectorAll("[data-go-home]").forEach((button) => {
     button.addEventListener("click", () => {
-      window.location.href = CONFIG.homePath;
+      navigateAfterMemoryAudioFade(CONFIG.homePath);
     });
   });
   imageContinueButton.addEventListener("click", advanceImageReveal);
@@ -1213,6 +1551,8 @@
   letterContent.addEventListener(
     "scroll",
     () => {
+      updateLetterIllustrations();
+      updateLetterContinueButtonVisibility();
       letterContent.classList.add("letter-content--scrolling");
       window.clearTimeout(letterScrollTimerId);
       letterScrollTimerId = window.setTimeout(() => {
@@ -1238,6 +1578,7 @@
     clearMemoryTimers();
     window.clearTimeout(pauseReadyTimerId);
     window.clearTimeout(letterScrollTimerId);
+    stopMemoryAudioImmediately();
   });
 
   background3 = loadAsset(CONFIG.background3);
@@ -1269,7 +1610,9 @@
   revealedImage.addEventListener("error", (event) =>
     reportMissingAsset(event.currentTarget.getAttribute("src")),
   );
-  revealedImage.addEventListener("load", positionImageContinueButton);
+  revealedImage.addEventListener("load", () => {
+    if (state === "reveal") updatePuzzleScale();
+  });
   revealedImage.src = CONFIG.puzzle.firstImage;
 
   maxScroll = getMaxScroll();
