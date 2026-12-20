@@ -1156,12 +1156,26 @@
     memoryAudioStarted = false;
   }
 
-  function navigateAfterMemoryAudioFade(destination) {
+  function navigateAfterMemoryAudioFade(destination, minimumDelayMs = 0) {
     if (isNavigatingAway) return;
     isNavigatingAway = true;
-    stopMemoryAudioWithFade().then(() => {
+    let hasNavigated = false;
+    let navigationTimerId = 0;
+    const navigate = () => {
+      if (hasNavigated) return;
+      hasNavigated = true;
+      window.clearTimeout(navigationTimerId);
       window.location.assign(destination);
-    });
+    };
+
+    navigationTimerId = window.setTimeout(
+      navigate,
+      MEMORY_AUDIO_FADE_OUT_MS + 250,
+    );
+    Promise.all([
+      stopMemoryAudioWithFade(),
+      new Promise((resolve) => window.setTimeout(resolve, minimumDelayMs)),
+    ]).then(navigate);
   }
 
   function advanceImageReveal() {
@@ -1443,7 +1457,10 @@
               ?.trim() || sessionStorage.getItem("travelerName")?.trim();
           const endingUrl = new URL("./ending.html", window.location.href);
           if (traveler) endingUrl.searchParams.set("traveler", traveler);
-          navigateAfterMemoryAudioFade(endingUrl.href);
+          navigateAfterMemoryAudioFade(
+            endingUrl.href,
+            MEMORY_AUDIO_FADE_OUT_MS,
+          );
         }, PRE_ENDING_MESSAGE_DELAY_MS);
         return;
       }

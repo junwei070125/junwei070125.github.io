@@ -13,6 +13,11 @@
       <section class="game-frame" aria-label="結局">
         <div class="game-shell">
           <div class="hud">
+            <div
+              class="hud__health"
+              id="ending-health-display"
+              aria-label="生命值"
+            ></div>
             <button
               class="image-button menu-button"
               id="ending-pause-button"
@@ -39,8 +44,8 @@
                   role="progressbar"
                   aria-label="boss-大怪物"
                   aria-valuemin="0"
-                  aria-valuemax="4"
-                  aria-valuenow="4"
+                  aria-valuemax="6"
+                  aria-valuenow="6"
                 >
                   <span
                     class="ending-boss-health__fill"
@@ -55,6 +60,38 @@
                 alt="Boss"
               />
               <img
+                class="ending-light"
+                id="ending-light"
+                src="./image/game/light/light.png"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                class="ending-splash"
+                id="ending-splash"
+                src="./image/game/item/splash.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                class="ending-blood"
+                id="ending-blood"
+                src="./image/game/item/blood1.GIF"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
+                class="ending-bite"
+                id="ending-bite"
+                src="./image/game/item/bite.gif"
+                alt=""
+                aria-hidden="true"
+                hidden
+              />
+              <img
                 class="ending-intro-character"
                 id="ending-intro-character"
                 src="./image/game/character/character-2.gif"
@@ -62,51 +99,55 @@
                 aria-hidden="true"
                 hidden
               />
-              <div
-                class="ending-target-layer"
-                id="ending-target-layer"
-                aria-hidden="true"
-                hidden
-              ></div>
-              <img
-                class="ending-starline"
-                id="ending-starline"
-                src="./image/game/light/starline.png"
-                alt=""
-                aria-hidden="true"
-              />
-              <img
-                class="ending-hit-star"
-                id="ending-hit-star"
-                src="./image/game/light/star.png"
-                alt=""
-                aria-hidden="true"
-                hidden
-              />
-              <img
-                class="ending-boss-defeat-star"
-                id="ending-boss-defeat-star"
-                src="./image/game/light/star2.png"
-                alt=""
-                aria-hidden="true"
-                hidden
-              />
-              <div
-                class="ending-hit-ring"
-                id="ending-hit-ring"
-                aria-hidden="true"
-                hidden
-              ></div>
               <p class="ending-boss-prompt" id="ending-boss-prompt">
-                判定線進入亮區時，點擊畫面攻擊
+                光芒停留時，點擊畫面攻擊
               </p>
               <div
-                class="damage-vignette ending-boss-damage-vignette"
-                id="ending-boss-damage-vignette"
+                class="damage-vignette"
+                id="ending-damage-vignette"
                 aria-hidden="true"
               >
                 <span></span>
               </div>
+              <div
+                class="critical-health-vignette"
+                id="ending-critical-health-vignette"
+                aria-hidden="true"
+              >
+                <span></span>
+              </div>
+            </div>
+          </section>
+
+          <div
+            class="ending-hit-flash"
+            id="ending-hit-flash"
+            aria-hidden="true"
+            hidden
+          ></div>
+          <section
+            class="overlay overlay--failure ending-failure-screen"
+            id="ending-failure-screen"
+            aria-label="遊戲失敗"
+            hidden
+          >
+            <img
+              class="failure-art"
+              src="./image/game/screen/gameover.png"
+              alt=""
+              aria-hidden="true"
+            />
+            <div class="failure-actions">
+              <button
+                class="image-button action-button"
+                id="ending-failure-retry-button"
+                type="button"
+              >
+                <span>再次復活</span>
+              </button>
+              <button class="text-button" data-go-home type="button">
+                <span>返回主畫面</span>
+              </button>
             </div>
           </section>
 
@@ -131,8 +172,8 @@
                 </p>
               </div>
               <div class="instruction-hints">
-                <p class="instruction-hints__left">點擊畫面發動攻擊！</p>
-                <p class="instruction-hints__right">判定線對準眼睛！</p>
+                <p class="instruction-hints__left">瞄準並攻擊！</p>
+                <p class="instruction-hints__right">Arduino 也可觸發攻擊</p>
               </div>
               <button
                 class="image-button action-button"

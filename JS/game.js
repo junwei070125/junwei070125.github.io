@@ -1,6 +1,9 @@
 (() => {
   "use strict";
 
+  // eye.gif 共 19 格、總長 1.26 秒；更換 GIF 時請同步調整。
+  const GAME_OPENING_DURATION_MS = 1260;
+
   // 遊戲座標以 1280 × 720 為基準；畫布可視寬度會依容器比例調整。
   const CONFIG = {
     canvas: { width: 1280, height: 720 },
@@ -2037,4 +2040,25 @@
   items = makeItems();
   updateHud();
   draw();
+
+  const gameOpening = document.querySelector("#game-eye-opening");
+  const gameOpeningImage = document.querySelector("#game-eye-image");
+  gameOpeningImage.addEventListener(
+    "load",
+    () => {
+      window.setTimeout(() => {
+        gameOpening.hidden = true;
+      }, GAME_OPENING_DURATION_MS);
+    },
+    { once: true },
+  );
+  gameOpeningImage.addEventListener(
+    "error",
+    () => {
+      console.error("[Light the Void] 遊戲開場動畫載入失敗。");
+      gameOpening.hidden = true;
+    },
+    { once: true },
+  );
+  gameOpeningImage.src = gameOpeningImage.dataset.src;
 })();

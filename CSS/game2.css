@@ -1746,6 +1746,10 @@ input:focus-visible {
   z-index: 40;
 }
 
+.ending-page .ending-failure-screen {
+  z-index: 45;
+}
+
 .ending-page .ending-boss-screen {
   position: absolute;
   z-index: 5;
@@ -1855,7 +1859,8 @@ input:focus-visible {
   }
 }
 
-.ending-boss-damage-vignette {
+.ending-boss-scene .damage-vignette,
+.ending-boss-scene .critical-health-vignette {
   z-index: 7;
 }
 
@@ -1863,11 +1868,12 @@ input:focus-visible {
   position: absolute;
   z-index: 6;
   top: clamp(1rem, 3vh, 2rem);
-  left: clamp(1rem, 3vw, 2rem);
+  left: 50%;
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 0.5rem;
   text-shadow: 0 2px 6px #080612;
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -1910,7 +1916,132 @@ input:focus-visible {
   height: auto;
   object-fit: contain;
   transform: translate(-50%, calc(-50% + var(--boss-attack-offset, 0px)));
+  transform-origin: center;
   pointer-events: none;
+}
+
+.ending-light {
+  position: absolute;
+  z-index: 8;
+  display: block;
+  max-width: none;
+  object-fit: fill;
+  transform: translate(-50%, -50%) scale(var(--light-zoom, 1));
+  transform-origin: center;
+  transition: transform 160ms ease-out;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+
+.ending-hit-flash {
+  position: absolute;
+  z-index: 36;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+}
+
+.ending-hit-flash--active {
+  animation: ending-hit-flash var(--boss-flash-duration, 500ms) steps(2, end)
+    both;
+}
+
+.ending-hit-flash--paused {
+  animation-play-state: paused;
+}
+
+@keyframes ending-hit-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  18%,
+  46%,
+  74% {
+    opacity: 1;
+  }
+}
+
+.ending-splash,
+.ending-bite {
+  position: absolute;
+  z-index: 8;
+  display: block;
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ending-blood {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ending-blood--active {
+  animation: ending-blood-fade 3s ease both;
+}
+
+@keyframes ending-blood-fade {
+  0%,
+  66.667% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.ending-boss-scene--paused .ending-blood {
+  animation-play-state: paused;
+}
+
+.ending-bite {
+  z-index: 9;
+  width: min(159.12vw, 128.18rem);
+  animation: ending-bite-show 100ms ease 300ms both;
+}
+
+@keyframes ending-bite-show {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.ending-boss--missed {
+  animation: ending-boss-missed 300ms ease-out both;
+}
+
+@keyframes ending-boss-missed {
+  from {
+    transform: translate(
+        -50%,
+        calc(-50% + var(--boss-attack-offset, 0px))
+      )
+      scale(1);
+  }
+
+  to {
+    transform: translate(
+        -50%,
+        calc(-50% + var(--boss-attack-offset, 0px))
+      )
+      scale(1.5);
+  }
 }
 
 .ending-boss--defeating {
@@ -1958,134 +2089,6 @@ input:focus-visible {
   100% {
     translate: 0 0;
     opacity: 0;
-  }
-}
-
-.ending-starline,
-.ending-hit-star,
-.ending-boss-defeat-star,
-.ending-hit-ring {
-  position: absolute;
-  top: var(--boss-center-y, 50%);
-  left: var(--boss-center-x, 50%);
-  aspect-ratio: 1;
-  pointer-events: none;
-}
-
-.ending-target-layer {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  pointer-events: none;
-}
-
-.ending-target {
-  position: absolute;
-  top: var(--target-y);
-  left: var(--target-x);
-  width: clamp(4.875rem, 18vmin, 12rem);
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
-  transform: translate(-50%, -50%) rotate(var(--target-rotation, 0deg));
-}
-
-.ending-target-layer[data-stage="1"] .ending-target {
-  width: clamp(6rem, 24vmin, 16.5rem);
-}
-
-.ending-target-layer[data-stage="2"] .ending-target {
-  width: clamp(5.625rem, 21vmin, 13.5rem);
-}
-
-.ending-target-layer[data-stage="3"] .ending-target {
-  width: clamp(5.25rem, 19.5vmin, 12.75rem);
-}
-
-.ending-starline {
-  z-index: 5;
-  width: max(100vw, 100vh);
-  height: max(100vw, 100vh);
-  object-fit: contain;
-  transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg));
-  transform-origin: center;
-  animation: ending-starline-pulse 1800ms ease-in-out infinite alternate;
-}
-
-@keyframes ending-starline-pulse {
-  from {
-    transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg)) scale(0.5);
-  }
-
-  to {
-    transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg)) scale(1);
-  }
-}
-
-.ending-hit-star {
-  z-index: 5;
-  width: max(150vw, 150vh);
-  height: max(150vw, 150vh);
-  object-fit: contain;
-  transform: translate(-50%, -50%);
-}
-
-.ending-hit-ring {
-  z-index: 4;
-  width: max(100vw, 100vh);
-  height: max(100vw, 100vh);
-  border: clamp(20px, 3.5vw, 50px) solid rgb(145 255 185 / 90%);
-  border-radius: 50%;
-  box-shadow:
-    0 0 1.5rem rgb(87 255 144 / 75%),
-    inset 0 0 1.5rem rgb(87 255 144 / 45%);
-}
-
-.ending-hit-star--active {
-  animation: ending-hit-star-shrink 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.ending-boss-defeat-star {
-  z-index: 8;
-  width: max(150vw, 150vh);
-  height: max(150vw, 150vh);
-  object-fit: contain;
-  transform: translate(-50%, -50%);
-}
-
-.ending-boss-defeat-star--active {
-  animation: ending-hit-star-shrink
-    var(--boss-defeat-star-duration, 720ms)
-    cubic-bezier(0.16, 1, 0.3, 1)
-    var(--boss-defeat-star-delay, 480ms) reverse both;
-}
-
-.ending-hit-ring--active {
-  animation: ending-hit-ring-shrink 380ms cubic-bezier(0.16, 1, 0.3, 1) 300ms
-    both;
-}
-
-@keyframes ending-hit-star-shrink {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--hit-angle, 0deg)) scale(2.4);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(var(--hit-angle, 0deg)) scale(0.35);
-  }
-}
-
-@keyframes ending-hit-ring-shrink {
-  0% {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(2);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.35);
   }
 }
 
@@ -2191,10 +2194,7 @@ input:focus-visible {
   pointer-events: none;
 }
 
-.ending-boss-scene--paused .ending-hit-star--active,
-.ending-boss-scene--paused .ending-boss-defeat-star--active,
-.ending-boss-scene--paused .ending-hit-ring--active,
-.ending-boss-scene--paused .ending-starline,
+.ending-boss-scene--paused .ending-boss--missed,
 .ending-boss-scene--paused .ending-boss--arriving,
 .ending-boss-scene--paused .ending-boss--bouncing,
 .ending-boss-scene--paused .ending-boss--defeating {

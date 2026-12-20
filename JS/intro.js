@@ -1,6 +1,8 @@
 (() => {
   "use strict";
 
+  // eye.gif 共 19 格、總長 1.26 秒；更換 GIF 時請同步調整。
+  const INTRO_OPENING_DURATION_MS = 1260;
   const INTRO_DIALOGUE = {
     speaker: "我",
     defaultImage: "./image/intro/tachie/tachieA-1.png",
@@ -37,6 +39,8 @@
   const finishButton = document.querySelector("#intro-finish-button");
   const finishText = document.querySelector("#intro-finish-text");
   const scene = document.querySelector("#intro-dialogue-scene");
+  const opening = document.querySelector("#intro-eye-opening");
+  const openingImage = document.querySelector("#intro-eye-image");
   const nameCard = document.querySelector("#intro-name-card");
   const nameForm = document.querySelector("#intro-name-form");
   const nameInput = document.querySelector("#traveler-name");
@@ -44,9 +48,11 @@
 
   let lineIndex = 0;
   let isTyping = false;
+  let isOpening = true;
   let typingTimer = 0;
 
-  speaker.textContent = INTRO_DIALOGUE.speaker;
+  portraitImage.src =
+    INTRO_DIALOGUE.lines[0].image ?? INTRO_DIALOGUE.defaultImage;
   finishText.textContent = INTRO_DIALOGUE.finishButton.text;
 
   function updateControls() {
@@ -90,6 +96,7 @@
   }
 
   function advanceDialogue() {
+    if (isOpening) return;
     if (isTyping) {
       window.clearTimeout(typingTimer);
       typingTimer = 0;
@@ -131,5 +138,28 @@
     window.location.href = `./game.html?traveler=${encodeURIComponent(travelerName)}`;
   });
 
-  renderLine();
+  function startDialogueAfterOpening() {
+    window.setTimeout(() => {
+      opening.hidden = true;
+      isOpening = false;
+      speaker.textContent = INTRO_DIALOGUE.speaker;
+      renderLine();
+    }, INTRO_OPENING_DURATION_MS);
+  }
+
+  openingImage.addEventListener("load", startDialogueAfterOpening, {
+    once: true,
+  });
+  openingImage.addEventListener(
+    "error",
+    () => {
+      console.error("[Light the Void] 序章開場動畫載入失敗。");
+      opening.hidden = true;
+      isOpening = false;
+      speaker.textContent = INTRO_DIALOGUE.speaker;
+      renderLine();
+    },
+    { once: true },
+  );
+  openingImage.src = openingImage.dataset.src;
 })();
