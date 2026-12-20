@@ -1094,11 +1094,10 @@ input:focus-visible {
 .final-ending-copy {
   position: absolute;
   z-index: 3;
-  top: 50%;
+  bottom: clamp(1rem, 3vh, 2rem);
   left: clamp(1.5rem, 5vw, 4.5rem);
   width: min(38vw, 30rem);
   padding: clamp(1rem, 2.5vw, 2rem);
-  transform: translateY(-50%);
   border-left: 3px solid rgb(255 255 255 / 90%);
   background: linear-gradient(90deg, rgb(0 0 0 / 72%), rgb(0 0 0 / 24%));
   color: #fff;

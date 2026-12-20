@@ -163,7 +163,7 @@
     fadeDurationMs: 1600,
     // 可按 Boss 素材構圖調整中心位置。
     bossCenter: { x: "50%", y: "50%" },
-    introBackgroundDurationMs: 5000,
+    introBackgroundDurationMs: 4000,
     bossArrivalDurationMs: 1200,
     bossBounceDurationMs: 480,
     bossIntroTransitionDelayMs: 1000,
@@ -618,6 +618,7 @@
     dialogueScene.hidden = activeState !== "dialogue";
     fadeOverlay.hidden = activeState !== "ending-fade";
     finalScreen.hidden = !["final-animation", "final"].includes(activeState);
+    healthDisplay.hidden = ["final-animation", "final"].includes(activeState);
     finalScreen.classList.toggle(
       "final-ending-screen--animating",
       activeState === "final-animation",

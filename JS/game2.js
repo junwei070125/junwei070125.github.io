@@ -308,6 +308,8 @@
   const LETTER_ILLUSTRATION_ENTRY_DISTANCE_PX = 380;
   // Initial distance from the resting position; lower it to start closer on-screen.
   const LETTER_ILLUSTRATION_INITIAL_OFFSET_RATIO = 0.95;
+  // >>> Move all letter illustrations down together; adjust this ratio to fine-tune.
+  const LETTER_ILLUSTRATION_VERTICAL_OFFSET_RATIO = 0.04;
   const LETTER_ILLUSTRATION_OPACITY = 1;
   const MEMORY_AUDIO_GAIN = 3;
 
@@ -1280,9 +1282,14 @@
         : direction * offscreenOffset * (1 - entryProgress);
       const screenHeight = letterScreen.clientHeight;
       const targetAtEntryOffsetPx = (60 - yPercent) * (screenHeight / 100);
-      const yOffset = reducedMotion
-        ? 0
-        : targetAtEntryOffsetPx - Math.max(0, scrollTop - centerScrollTop);
+      const verticalOffsetPx =
+        screenHeight * LETTER_ILLUSTRATION_VERTICAL_OFFSET_RATIO;
+      const yOffset =
+        verticalOffsetPx +
+        (reducedMotion
+          ? 0
+          : targetAtEntryOffsetPx -
+            Math.max(0, scrollTop - centerScrollTop));
 
       image.style.setProperty("--letter-x-width", `${widthPercent}%`);
       image.style.width = `${widthPercent}%`;
