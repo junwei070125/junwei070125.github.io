@@ -455,6 +455,34 @@
     }
   }
 
+  async function readArduinoPort(port, reader) {
+    try {
+      const decoder = new TextDecoder();
+      while (arduinoPort === port && arduinoReader === reader) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        arduinoSerialBuffer += decoder.decode(value, { stream: true });
+        const lines = arduinoSerialBuffer.split(/\r?\n/);
+        arduinoSerialBuffer = lines.pop() || "";
+        lines.forEach(processArduinoSerialLine);
+      }
+    } catch (error) {
+      console.error("[Light the Void] Arduino 連線中斷。", error);
+    } finally {
+      try {
+        reader.releaseLock();
+      } catch (error) {
+        console.error("[Light the Void] Arduino Reader 釋放失敗。", error);
+      }
+      if (arduinoReader === reader) arduinoReader = null;
+      if (arduinoPort === port) {
+        arduinoPort = null;
+        arduinoAttackArmed = true;
+        setBossAttackMode("mouse");
+      }
+    }
+  }
+
   async function openArduinoPort(port) {
     if (!port || arduinoPort === port) return;
 
@@ -463,35 +491,12 @@
       arduinoPort = port;
       arduinoSerialBuffer = "";
       arduinoAttackArmed = true;
+      arduinoReader = port.readable.getReader();
       setBossAttackMode("arduino");
-
-      arduinoReader = arduinoPort.readable.getReader();
-      const decoder = new TextDecoder();
-      while (arduinoPort === port && arduinoReader) {
-        const { value, done } = await arduinoReader.read();
-        if (done) break;
-        arduinoSerialBuffer += decoder.decode(value, { stream: true });
-        const lines = arduinoSerialBuffer.split(/\r?\n/);
-        arduinoSerialBuffer = lines.pop() || "";
-        lines.forEach(processArduinoSerialLine);
-      }
+      void readArduinoPort(port, arduinoReader);
     } catch (error) {
-      console.error("[Light the Void] Arduino 自動連線失敗。", error);
+      console.error("[Light the Void] Arduino 連線失敗。", error);
       setBossAttackMode("mouse");
-    } finally {
-      if (arduinoPort === port) {
-        if (arduinoReader) {
-          try {
-            arduinoReader.releaseLock();
-          } catch (error) {
-            console.error("[Light the Void] Arduino Reader 釋放失敗。", error);
-          }
-        }
-        arduinoReader = null;
-        arduinoPort = null;
-        arduinoAttackArmed = true;
-        setBossAttackMode("mouse");
-      }
     }
   }
 
@@ -506,7 +511,7 @@
 
     try {
       const ports = await navigator.serial.getPorts();
-      if (ports.length > 0) {
+      if (ports.length === 1) {
         await openArduinoPort(ports[0]);
       }
     } catch (error) {
@@ -533,7 +538,7 @@
       }
 
       const port = await navigator.serial.requestPort();
-      openArduinoPort(port);
+      await openArduinoPort(port);
     } catch (error) {
       if (error?.name !== "NotFoundError") {
         console.error("[Light the Void] 無法連接 Arduino。", error);
@@ -548,7 +553,7 @@
     });
   }
 
-  function playMemoryBgm() {
+  async function prepareMemoryBgmAudio() {
     try {
       if (!memoryBgmContext) {
         const AudioContextConstructor =
@@ -566,13 +571,14 @@
         memoryBgmContext = audioContext;
       }
 
-      memoryBgmContext.resume().catch((error) => {
-        console.error("[Light the Void] 回憶音樂增益啟用失敗。", error);
-      });
+      await memoryBgmContext.resume();
     } catch (error) {
       console.error("[Light the Void] 回憶音樂增益設定失敗。", error);
     }
+  }
 
+  async function playMemoryBgm() {
+    await prepareMemoryBgmAudio();
     memoryBgm.play().catch((error) => {
       console.error("[Light the Void] 回憶音樂播放失敗。", error);
     });
@@ -894,12 +900,7 @@
     pendingDeath = playerHealth === 0;
   }
 
-  function playBossHitSound() {
-    const stageProgress = bossHitCount / Math.max(BOSS_HEALTH - 1, 1);
-    const stageGain =
-      CONFIG.bossHitSound.startingGain +
-      (CONFIG.bossHitSound.finalGain - CONFIG.bossHitSound.startingGain) *
-        stageProgress;
+  async function prepareBossHitAudio(stageGain) {
     try {
       if (!bossHitAudioContext) {
         const AudioContextConstructor =
@@ -921,13 +922,19 @@
           bossHitAudioContext.currentTime,
         );
       }
-      bossHitAudioContext.resume().catch((error) => {
-        console.error("[Light the Void] Boss 受擊音效增益啟用失敗。", error);
-      });
+      await bossHitAudioContext.resume();
     } catch (error) {
       console.error("[Light the Void] Boss 受擊音效增益設定失敗。", error);
     }
+  }
 
+  async function playBossHitSound() {
+    const stageProgress = bossHitCount / Math.max(BOSS_HEALTH - 1, 1);
+    const stageGain =
+      CONFIG.bossHitSound.startingGain +
+      (CONFIG.bossHitSound.finalGain - CONFIG.bossHitSound.startingGain) *
+        stageProgress;
+    await prepareBossHitAudio(stageGain);
     bossHitAudio.currentTime = 0;
     bossHitAudio.play().catch((error) => {
       console.error("[Light the Void] Boss 受擊音效播放失敗。", error);
@@ -1085,7 +1092,7 @@
     targetWindowOpen = false;
     targetWindowLatched = false;
     setLightPosition(lightPosition);
-    playBossHitSound();
+    void playBossHitSound();
     bossHitCount += 1;
     updateBossHealth();
     bossImage.src = `./image/game/item/boss${bossHitCount}.gif`;
@@ -1452,13 +1459,25 @@
   });
   startButton.addEventListener("click", async () => {
     startButton.disabled = true;
+    bossBgm.currentTime = 0;
+    playBossBgm();
+    void prepareMemoryBgmAudio();
+    void prepareBossHitAudio(CONFIG.bossHitSound.startingGain);
     await connectArduinoFromStartButton();
     startButton.disabled = false;
     startBossBattle();
   });
   if ("serial" in navigator) {
-    navigator.serial.addEventListener("connect", (event) => {
-      if (!arduinoPort) openArduinoPort(event.port);
+    navigator.serial.addEventListener("connect", async (event) => {
+      if (arduinoPort) return;
+      try {
+        const ports = await navigator.serial.getPorts();
+        if (ports.length === 1 && ports[0] === event.port) {
+          openArduinoPort(event.port);
+        }
+      } catch (error) {
+        console.error("[Light the Void] Arduino 裝置偵測失敗。", error);
+      }
     });
     navigator.serial.addEventListener("disconnect", (event) => {
       if (arduinoPort !== event.port) return;

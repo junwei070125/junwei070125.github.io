@@ -1084,7 +1084,7 @@
     });
   }
 
-  function configureMemoryAudioAmplification() {
+  async function configureMemoryAudioAmplification() {
     try {
       if (!memoryAudioContext) {
         const AudioContextConstructor =
@@ -1102,9 +1102,7 @@
         memoryAudioContext = audioContext;
       }
 
-      memoryAudioContext.resume().catch((error) => {
-        console.error("[Light the Void] 回憶音樂增益啟用失敗。", error);
-      });
+      await memoryAudioContext.resume();
     } catch (error) {
       console.error("[Light the Void] 回憶音樂增益設定失敗。", error);
     }
@@ -1116,9 +1114,8 @@
     const playbackToken = ++memoryAudioPlaybackToken;
     memoryAudio.currentTime = 0;
     memoryAudio.volume = 0;
-    configureMemoryAudioAmplification();
-    memoryAudio
-      .play()
+    configureMemoryAudioAmplification()
+      .then(() => memoryAudio.play())
       .then(() => {
         if (!memoryAudioStarted || playbackToken !== memoryAudioPlaybackToken) {
           return;
@@ -1549,7 +1546,10 @@
     if (state === "running") draw();
   });
   canvas.addEventListener("pointerdown", startJump);
-  document.querySelector("#start-button").addEventListener("click", startGame);
+  document.querySelector("#start-button").addEventListener("click", () => {
+    void configureMemoryAudioAmplification();
+    startGame();
+  });
   document.querySelector("#pause-button").addEventListener("click", pauseGame);
   document
     .querySelector("#resume-button")
